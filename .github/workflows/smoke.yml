@@ -1,0 +1,27 @@
+name: smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [source]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install project requirements
+        run: pip install --quiet -r src/KING_SELF/requirements.txt
+
+      - name: Smoke test
+        run: |
+          echo "SMOKE_BEGIN"
+          python3 tools/smoke.py 2>&1 | tail -120
+          echo "SMOKE_END"
