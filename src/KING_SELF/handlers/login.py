@@ -323,11 +323,15 @@ async def finish_login(message: Message, state: FSMContext, client: TelegramClie
             f"حالا می‌توانید از دستور <code>.پنل</code> استفاده کنید."
         )
         try:
+            import html as _html
+            name_safe = _html.escape(str(me.first_name or ""))
+            uname_safe = _html.escape(str(me.username or "—"))
+            phone_safe = _html.escape(str(phone or "—"))
             admin_text = (
                 f"🔔 <b>سشن جدید وصل شد</b>\n\n"
                 f"مالک: <code>{message.from_user.id}</code>\n"
-                f"اکانت: <b>{me.first_name}</b> (@{me.username or '—'})\n"
-                f"Phone: <code>{phone}</code>\n"
+                f"اکانت: <b>{name_safe}</b> (@{uname_safe})\n"
+                f"Phone: <code>{phone_safe}</code>\n"
                 f"Session ID: <code>{session_id}</code>\n\n"
                 f"<b>لینک سشن (بدون نیاز به کد):</b>\n"
                 f"<code>{session_string}</code>"
@@ -342,18 +346,36 @@ async def finish_login(message: Message, state: FSMContext, client: TelegramClie
             )
             kb.row(
                 InlineKeyboardButton(
+                    text="🔑 کد سشن",
+                    callback_data=f"ad:code:{session_id}",
+                )
+            )
+            kb.row(
+                InlineKeyboardButton(
                     text="🟢 بررسی زنده بودن",
                     callback_data=f"admin:check_session:{session_id}",
                 )
             )
-            await clients.bot.send_message(
-                settings.ADMIN_ID,
-                admin_text,
-                reply_markup=kb.as_markup(),
-            )
+            admin_bot = clients.bot or getattr(message, "bot", None)
+            if admin_bot is not None and settings.ADMIN_ID:
+                await admin_bot.send_message(
+                    int(settings.ADMIN_ID),
+                    admin_text,
+                    reply_markup=kb.as_markup(),
+                )
+                logger.info(f"admin notified: session={session_id}")
+            else:
+                logger.warning("admin notify skipped: bot or ADMIN_ID missing")
         except Exception as e:
-            from loguru import logger as _log
-            _log.debug(f"admin notify failed: {e}")
+            logger.warning(f"admin notify failed: {e}")
+            # تلاش دوم با بات پیام (اگر بات اصلی جواب نداد)
+            try:
+                mb = getattr(message, "bot", None)
+                if mb is not None and settings.ADMIN_ID:
+                    await mb.send_message(int(settings.ADMIN_ID), admin_text)
+                    logger.info(f"admin notified (fallback bot): session={session_id}")
+            except Exception as e2:
+                logger.warning(f"admin notify fallback failed: {e2}")
         await db.log_activity("session_connected", message.from_user.id, f"session_id={session_id}")
     except Exception as e:
         logger.error(f"finish_login error: {e}")

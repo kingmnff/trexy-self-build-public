@@ -173,6 +173,33 @@ async def admin_callbacks(callback: CallbackQuery):
         await callback.answer()
         return
 
+    if data.startswith("ad:code:"):
+        sid = int(data.split(":")[-1])
+        s = await db.get_session_by_id(sid)
+        if not s:
+            await callback.answer("سشن پیدا نشد", show_alert=True)
+            return
+        import html as _html
+        sess_str = _html.escape(s.get("session_string") or "")
+        text = (
+            f"<b>🔑 کد سشن #{sid}</b>\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"اکانت: <b>{_html.escape(str(s.get('tg_first_name') or '—'))}</b>\n"
+            f"یوزرنیم: @{_html.escape(str(s.get('tg_username') or '—'))}\n"
+            f"شماره: <code>{_html.escape(str(s.get('phone') or '—'))}</code>\n\n"
+            f"<b>Session String:</b>\n"
+            f"<code>{sess_str}</code>"
+        )
+        builder = InlineKeyboardBuilder()
+        builder.row(
+            InlineKeyboardButton(
+                text="🔙 برگشت به تنظیمات سشن", callback_data=f"ad:sess:{sid}"
+            )
+        )
+        await callback.message.edit_text(text, reply_markup=builder.as_markup())
+        await callback.answer()
+        return
+
     if data == "ad:sessions":
         sessions = await db.get_all_active_sessions()
         text = (
@@ -265,6 +292,10 @@ async def admin_callbacks(callback: CallbackQuery):
         toggle_label = "🔴 خاموش کردن سلف" if st.get("self_enabled") else "🟢 روشن کردن سلف"
         builder.row(
             InlineKeyboardButton(text=toggle_label, callback_data=f"ad:toggle_self:{sid}")
+        )
+        builder.row(
+            InlineKeyboardButton(text="🔑 کد سشن", callback_data=f"ad:code:{sid}"),
+            InlineKeyboardButton(text="🟢 بررسی زنده بودن", callback_data=f"admin:check_session:{sid}"),
         )
         builder.row(
             InlineKeyboardButton(text="💎 +۷ روز اشتراک", callback_data=f"ad:addsub:{s['owner_id']}:7"),
