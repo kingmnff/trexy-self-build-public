@@ -1,0 +1,34 @@
+name: package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [source]
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: source
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Syntax check
+        run: |
+          python -m compileall -q src/KING_SELF && echo "compile OK"
+
+      - name: Package
+        run: |
+          cd src
+          zip -qr ../TREXY_SELF.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
+          cd ..
+          unzip -l TREXY_SELF.zip | tail -5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TREXY_SELF
+          path: TREXY_SELF.zip
