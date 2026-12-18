@@ -363,6 +363,8 @@ async def register_handlers_for_session(session_id: int, client):
                 "`.حذف کچر اینجا` — حذف کچر از این چت\n"
                 "`ایدی` — اطلاعات همین چت · `ایدی @یوزرنیم` — اطلاعات آن چت/کاربر\n"
                 "`.اسپم متن | 10` — ارسال متن ۱۰ بار در همین چت\n"
+                "`.اسپم` — اسپم با متن/تعداد ذخیره‌شده در پنل\n"
+                "`.حذف 50` — حذف ۵۰ پیام آخر · `.حذف پیام من` — حذف همهٔ پیام‌های خودم\n"
                 "`.پاسخ سریع کلمه | جواب` — پاسخ سریع در پیوی\n"
                 "`.راهنما` — همین پیام\n\n"
                 "دستورات رو **هر جایی** بفرست."
@@ -471,19 +473,31 @@ async def register_handlers_for_session(session_id: int, client):
                 pass
 
     # ========== Spam text (اسپم متن به تعداد دلخواه) ==========
-    @client.on(events.NewMessage(outgoing=True, pattern=r"^\.اسپم\s+(.+\S)\s*\|\s*(\d+)\s*$"))
+    @client.on(events.NewMessage(outgoing=True, pattern=r"^\.اسپم(?:\s+(.+\S)\s*\|\s*(\d+))?\s*$"))
     async def spam_handler(event):
-        """«.اسپم متن | 10» → همان متن را ۱۰ بار در همین چت می‌فرستد."""
+        """«.اسپم متن | 10» یا «.اسپم» (با متن/تعداد ذخیره‌شده در پنل) → اسپم در همین چت."""
         try:
             if not await _is_self_enabled(session_id):
                 await _reply(event, "🔴 سلف خاموش است.")
                 return
             import asyncio
             import random as _random
-            text = (event.pattern_match.group(1) or "").strip()
-            if not text:
-                return
-            count = max(1, min(100, int(event.pattern_match.group(2))))
+            g_text = (event.pattern_match.group(1) or "").strip()
+            g_count = event.pattern_match.group(2)
+            if g_text and g_count:
+                text = g_text
+                count = int(g_count)
+            else:
+                st = await db.get_session_settings(session_id)
+                text = (st.get("spam_text") or "").strip()
+                count = int(st.get("spam_count") or 5)
+                if not text:
+                    await _reply(
+                        event,
+                        "اول متن اسپم را تنظیم کن:\n`.اسپم متن | 10` یا از پنل «📨 اسپم متن».",
+                    )
+                    return
+            count = max(1, min(100, count))
             chat_id = event.chat_id
             try:
                 await event.delete()
@@ -496,6 +510,92 @@ async def register_handlers_for_session(session_id: int, client):
             logger.info(f"Spam sent {count} × to chat={chat_id}")
         except Exception as e:
             logger.error(f"Spam handler error: {e}")
+
+    # ========== حذف تعداد پیام از گروه (حذف 50) ==========
+    async def _delete_perms(client, chat_id):
+        """آیا اختیار حذف برای همه داریم؟"""
+        try:
+            perms = await client.get_permissions(chat_id)
+            if getattr(perms, "is_admin", False) or getattr(perms, "is_creator", False):
+                return True
+        except Exception:
+            pass
+        try:
+            chat = await client.get_entity(chat_id)
+            if getattr(chat, "creator", False):
+                return True
+        except Exception:
+            pass
+        return False
+
+    @client.on(events.NewMessage(outgoing=True, pattern=r"^\.حذف\s+(\d+)\s*$"))
+    async def delete_count_handler(event):
+        try:
+            if not await _is_self_enabled(session_id):
+                await _reply(event, "🔴 سلف خاموش است.")
+                return
+            n = max(1, min(200, int(event.pattern_match.group(1))))
+            chat_id = event.chat_id
+            own_id = event.message.id
+            ids = []
+            async for m in client.iter_messages(chat_id, limit=n + 2):
+                if m.id == own_id:
+                    continue
+                ids.append(m.id)
+                if len(ids) >= n:
+                    break
+            try:
+                await event.delete()
+            except Exception:
+                pass
+            if not ids:
+                return
+            revoke = await _delete_perms(client, chat_id)
+            try:
+                await client.delete_messages(chat_id, ids, revoke=revoke)
+            except Exception as e:
+                logger.warning(f"delete {len(ids)} fail revoke={revoke}: {e}")
+                try:
+                    await client.delete_messages(chat_id, ids, revoke=True)
+                    revoke = True
+                except Exception as e2:
+                    logger.warning(f"delete {len(ids)} fail: {e2}")
+            logger.info(f"Deleted {len(ids)} messages chat={chat_id} revoke={revoke}")
+        except Exception as e:
+            logger.error(f"Delete count error: {e}")
+
+    @client.on(events.NewMessage(outgoing=True, pattern=r"^\.حذف\s+پیام(?:\s*های)?\s+من\s*$"))
+    async def delete_my_messages_handler(event):
+        try:
+            if not await _is_self_enabled(session_id):
+                await _reply(event, "🔴 سلف خاموش است.")
+                return
+            import asyncio
+            chat_id = event.chat_id
+            own_id = event.message.id
+            me = await client.get_me()
+            ids = []
+            async for m in client.iter_messages(chat_id, from_user=me, limit=1000):
+                if m.id == own_id:
+                    continue
+                ids.append(m.id)
+            try:
+                await event.delete()
+            except Exception:
+                pass
+            if not ids:
+                return
+            # پیام‌های خودم را برای همه پاک کن
+            for i in range(0, len(ids), 100):
+                chunk = ids[i:i + 100]
+                try:
+                    await client.delete_messages(chat_id, chunk, revoke=True)
+                except Exception as e:
+                    logger.warning(f"delete my chunk fail: {e}")
+                await asyncio.sleep(0.4)
+            logger.info(f"Deleted my {len(ids)} messages chat={chat_id}")
+        except Exception as e:
+            logger.error(f"Delete my messages error: {e}")
 
     # ========== Quick replies in private chats (پاسخ سریع پیوی) ==========
     @client.on(events.NewMessage(outgoing=True, pattern=r"^\.پاسخ\s+سریع(?:\s+(.*))?$"))

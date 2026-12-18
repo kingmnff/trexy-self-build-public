@@ -675,19 +675,25 @@ async def _click_button(message, fragments: list[str]) -> bool:
     found = _find_button(message, fragments)
     if not found:
         return False
-    ri, ci, _ = found
+    ri, ci, btn = found
     try:
         await message.click(ri, ci)
         return True
     except Exception as e:
         logger.warning(f"meowie click fail r={ri} c={ci}: {e}")
-        try:
-            # fallback by text
-            await message.click(text=_btn_text(found[2]))
-            return True
-        except Exception as e2:
-            logger.warning(f"meowie click text fail: {e2}")
-            return False
+    try:
+        # Telethon MessageButton.click() fallback
+        await btn.click()
+        return True
+    except Exception as e2:
+        logger.warning(f"meowie btn.click fail: {e2}")
+    try:
+        # fallback by text
+        await message.click(text=_btn_text(btn))
+        return True
+    except Exception as e3:
+        logger.warning(f"meowie click text fail: {e3}")
+        return False
 
 
 async def _wait_bot_menu(client, chat_id: int, after_id: int, timeout: float = 12.0, min_buttons: int = 1):

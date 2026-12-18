@@ -58,6 +58,8 @@ class Database:
             ("comment_channel_title", "TEXT DEFAULT ''"),
             ("comment_text", "TEXT DEFAULT ''"),
             ("quick_replies", "TEXT DEFAULT '[]'"),
+            ("spam_text", "TEXT DEFAULT ''"),
+            ("spam_count", "INTEGER DEFAULT 5"),
             ("meowie_pishi_enabled", "INTEGER DEFAULT 0"),
             ("meowie_pishi_last", "TEXT DEFAULT '{}'"),
             ("meowie_fish_enabled", "INTEGER DEFAULT 0"),

@@ -210,6 +210,15 @@ async def main():
 
     dp.include_router(_qr_router)
 
+    from panels.spam_panel import has_spam_draft, handle_spam_text
+    _spam_router = _Router(name="spam_text")
+
+    @_spam_router.message(F.text, lambda m: has_spam_draft(m.from_user.id if m.from_user else 0))
+    async def _spam_text_handler(message: Message):
+        await handle_spam_text(message)
+
+    dp.include_router(_spam_router)
+
 
     # ===== /start =====
     @dp.message(CommandStart())
@@ -327,6 +336,11 @@ async def main():
     async def qr_cb(callback: CallbackQuery):
         from panels.quickreply_panel import handle_qr
         await handle_qr(callback)
+
+    @dp.callback_query(F.data.startswith("spam:"))
+    async def spam_cb(callback: CallbackQuery):
+        from panels.spam_panel import handle_spam_panel
+        await handle_spam_panel(callback)
 
     @dp.callback_query(F.data.startswith("admin:check_session:"))
     async def check_session_cb(callback: CallbackQuery):

@@ -45,10 +45,12 @@ class PremiumEmojiMiddleware(BaseRequestMiddleware):
     def _is_notification_text(self, value: str) -> bool:
         if not value:
             return False
-        # Notifications must stay plain text (no premium emoji conversion)
+        # Notifications must stay plain text (no premium emoji conversion).
+        # The markers are kept narrow so normal panel texts that merely mention
+        # «سشن» (like «وضعیت سشن») still get their premium emojis.
         markers = (
-            "🔔", "سشن جدید وصل شد", "سشن قطع", "سشن جدید", "اعلان", "notification",
-            "وصل شد", "قطع شد", "سشن", "لینک سشن", "مدیریت این سشن",
+            "🔔", "سشن جدید وصل شد", "سشن قطع شد", "سشن جدید ساخته شد",
+            "اعلان", "notification", "لینک سشن", "مدیریت این سشن",
         )
         return any(marker in value for marker in markers)
 
