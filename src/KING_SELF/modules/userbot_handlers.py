@@ -693,7 +693,8 @@ async def register_handlers_for_session(session_id: int, client):
             logger.info("Catcher: trying ربات دوم")
             res2 = await _try_bot(CATCHER_FALLBACK_BOT, 5.0)
             if res2 and not res2.get("error") and res2.get("name"):
-                return {"name": res2["name"], "quality": res2.get("quality"), "source": "fallback"}
+                # ربات دوم کیفیت ندارد
+                return {"name": res2["name"], "quality": None, "source": "fallback"}
             if res2 and res2.get("text"):
                 name = await _parse_catch_name(res2["text"])
                 if name and not _is_not_in_records(name):
@@ -767,28 +768,28 @@ async def register_handlers_for_session(session_id: int, client):
                 logger.warning(f"Catcher refused cleaned name: {clean!r}")
                 return
 
-            # Quality filter — the same rules for ربات اول (market) and ربات دوم
-            import json
-            st = await db.get_session_settings(session_id)
-            try:
-                quals = json.loads(st.get("catcher_qualities") or "{}")
-            except Exception:
-                quals = {}
-            default_qs = [
-                "Divine", "Mystical", "Legendary", "Rare",
-                "Common", "Uncommon", "Cataphract", "SUPREME",
-            ]
-            for q in default_qs:
-                if q not in quals:
-                    quals[q] = 1
-            if quality:
+            # Quality filter — only ربات اول (market) has quality.
+            # ربات دوم کیفیت ندارد → هر اسمی بیاید کچ می‌شود.
+            if source == "market":
+                import json
+                st = await db.get_session_settings(session_id)
+                try:
+                    quals = json.loads(st.get("catcher_qualities") or "{}")
+                except Exception:
+                    quals = {}
+                default_qs = [
+                    "Divine", "Mystical", "Legendary", "Rare",
+                    "Common", "Uncommon", "Cataphract", "SUPREME",
+                ]
+                for q in default_qs:
+                    if q not in quals:
+                        quals[q] = 1
+                if not quality:
+                    logger.info("Catcher: market result without quality → skip")
+                    return
                 if not quals.get(quality):
                     logger.info(f"Catcher: quality {quality} disabled → skip (source={source})")
                     return
-            elif source == "market":
-                logger.info("Catcher: market result without quality → skip")
-                return
-            # ربات دوم without quality → catch (same as before)
 
             # VIP (active subscription) → 4s pause, otherwise 6s — same for both bots
             import asyncio
