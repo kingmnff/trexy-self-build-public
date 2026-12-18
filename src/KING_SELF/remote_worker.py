@@ -52,7 +52,7 @@ def load_env():
     return result
 
 ENV = load_env()
-BOT_TOKEN =  "")
+BOT_TOKEN = str(ENV.get("BOT_TOKEN", "")).strip()
 ADMIN_ID = str(ENV.get("ADMIN_ID", "")).strip()
 
 
