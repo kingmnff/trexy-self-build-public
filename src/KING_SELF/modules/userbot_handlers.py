@@ -303,16 +303,44 @@ async def register_handlers_for_session(session_id: int, client):
             else:
                 st = await db.get_session_settings(session_id)
                 from scheduler.tasks import strip_clock_from_name
-                original = strip_clock_from_name(st.get("original_first_name") or "") or ""
+                me = await client.get_me()
+                first = strip_clock_from_name(st.get("original_first_name") or "") or strip_clock_from_name(me.first_name or "")
+                last = strip_clock_from_name(st.get("original_last_name") or "") or strip_clock_from_name(me.last_name or "")
+                about = strip_clock_from_name(st.get("original_about") or "") or strip_clock_from_name(getattr(me, "about", None) or "")
                 try:
                     from telethon.tl.functions.account import UpdateProfileRequest
-                    await client(UpdateProfileRequest(first_name=original))
+                    kwargs = {"first_name": first, "last_name": last}
+                    if about:
+                        kwargs["about"] = about[:70]
+                    await client(UpdateProfileRequest(**kwargs))
                 except Exception as e:
                     logger.error(f"Restore name failed: {e}")
-                await db.update_session_settings(session_id, clock_enabled=0)
+                await db.update_session_settings(
+                    session_id,
+                    clock_enabled=0,
+                    original_first_name=first,
+                    original_last_name=last,
+                    original_about=about,
+                )
                 await _reply(event, "✅ ساعت پروفایل **خاموش** شد و نام اصلی بازگردانده شد.")
         except Exception as e:
             logger.error(f"Clock handler error: {e}")
+
+    @client.on(events.NewMessage(outgoing=True, pattern=r"^\.(فونت|font)\s+(\d+)$"))
+    async def font_handler(event):
+        try:
+            if not await _is_self_enabled(session_id):
+                await _reply(event, "🔴 سلف خاموش است.")
+                return
+            from modules.profile.fonts import FONT_NAMES
+            fid = int(event.pattern_match.group(2))
+            if fid < 0 or fid >= len(FONT_NAMES):
+                await _reply(event, f"شماره فونت باید بین ۰ تا {len(FONT_NAMES) - 1} باشد.")
+                return
+            await db.update_session_settings(session_id, clock_font=fid)
+            await _reply(event, f"✅ فونت ساعت روی **{FONT_NAMES[fid]}** تنظیم شد.")
+        except Exception as e:
+            logger.error(f"Font handler error: {e}")
 
     @client.on(events.NewMessage(outgoing=True, pattern=r"^\.(راهنما|help)$"))
     async def help_handler(event):
@@ -326,6 +354,7 @@ async def register_handlers_for_session(session_id: int, client):
                 "`.پنل` — پنل دکمه‌ای (via ربات)\n"
                 "`.وضعیت` — وضعیت سریع\n"
                 "`.ساعت روشن` / `.ساعت خاموش`\n"
+                "`.فونت ۳` — انتخاب فونت ساعت (۰ تا ۱۵)\n"
                 "`.تیرکسی اینجا` — فعال/غیرفعال غرش\n"
                 "`.میویی اینجا` — فعال/غیرفعال میو\n"
                 "`.پیوپیو اینجا` — فعال/غیرفعال شلیک\n"

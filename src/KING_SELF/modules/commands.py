@@ -72,9 +72,10 @@ async def cmd_set_font(message: Message):
     if len(parts) < 2 or not parts[1].isdigit():
         await message.answer("فرمت صحیح: <code>{.فونت 3}</code>")
         return
+    from modules.profile.fonts import FONT_NAMES
     font_id = int(parts[1])
-    if font_id < 0 or font_id > 4:
-        await message.answer("شماره فونت باید بین ۰ تا ۴ باشد.")
+    if font_id < 0 or font_id >= len(FONT_NAMES):
+        await message.answer(f"شماره فونت باید بین ۰ تا {len(FONT_NAMES) - 1} باشد.")
         return
     await db.update_profile(font_id=font_id)
     await message.answer(f"✅ فونت شماره <b>{font_id}</b> انتخاب شد")
@@ -107,7 +108,7 @@ async def cmd_help(message: Message):
         "<code>{.وضعیت}</code> — وضعیت قابلیت‌ها\n"
         "<code>{.نام ساعت روشن}</code> — فعال کردن ساعت\n"
         "<code>{.نام ساعت خاموش}</code> — خاموش کردن ساعت\n"
-        "<code>{.فونت 3}</code> — انتخاب فونت (۰ تا ۴)\n"
+        "<code>{.فونت 3}</code> — انتخاب فونت (۰ تا ۱۵)\n"
         "<code>{.تنظیم غرش 20 ثانیه}</code>\n"
         "<code>{.تنظیم غرش 5 دقیقه}</code>\n"
         "<code>{.توقف غرش}</code>\n"
