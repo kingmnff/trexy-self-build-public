@@ -55,6 +55,7 @@ class Database:
             ("catcher_second_bot", "INTEGER DEFAULT 1"),
             ("comment_enabled", "INTEGER DEFAULT 0"),
             ("comment_channel", "TEXT DEFAULT ''"),
+            ("comment_channel_title", "TEXT DEFAULT ''"),
             ("comment_text", "TEXT DEFAULT ''"),
             ("quick_replies", "TEXT DEFAULT '[]'"),
             ("meowie_pishi_enabled", "INTEGER DEFAULT 0"),

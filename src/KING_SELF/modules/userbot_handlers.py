@@ -608,6 +608,7 @@ async def register_handlers_for_session(session_id: int, client):
             chat = await event.get_chat()
             if chat is None:
                 return
+            from telethon import utils as tl_utils
             want = target
             if want.startswith("https://t.me/"):
                 want = want.rstrip("/").split("/")[-1]
@@ -615,19 +616,26 @@ async def register_handlers_for_session(session_id: int, client):
                 want = want.split("/")[-1]
             if want.startswith("@"):
                 want = want[1:]
-            uname = (getattr(chat, "username", None) or "").lower()
-            matched = bool(uname and uname == want.lower())
-            if not matched:
-                try:
-                    ent = await client.get_entity(want)
-                    matched = getattr(ent, "id", None) == getattr(chat, "id", None)
-                except Exception:
-                    matched = want.lstrip("-").isdigit() and str(getattr(chat, "id", "")) == want.lstrip("-")
+            try:
+                chat_peer = tl_utils.get_peer_id(chat)
+            except Exception:
+                chat_peer = getattr(chat, "id", None)
+            matched = False
+            if want.lstrip("-").isdigit():
+                matched = str(chat_peer) == want or str(getattr(chat, "id", "")) == want.lstrip("-")
+            else:
+                uname = (getattr(chat, "username", None) or "").lower()
+                matched = bool(uname and uname == want.lower())
+                if not matched:
+                    try:
+                        ent = await client.get_entity(want)
+                        matched = getattr(ent, "id", None) == getattr(chat, "id", None)
+                    except Exception:
+                        matched = False
             if not matched:
                 return
             import asyncio
             import random as _random
-            from telethon import utils as tl_utils
             from telethon.tl.functions.messages import GetDiscussionMessageRequest
             try:
                 res = await client(GetDiscussionMessageRequest(peer=chat, msg_id=event.message.id))
@@ -641,12 +649,24 @@ async def register_handlers_for_session(session_id: int, client):
             dmsg = dmsgs[0]
             variants = [v.strip() for v in comment_text.split("|") if v.strip()]
             text = _random.choice(variants) if variants else comment_text
-            await asyncio.sleep(_random.uniform(3.0, 8.0))
             try:
                 peer_id = tl_utils.get_peer_id(dmsg.peer_id)
             except Exception:
                 peer_id = dmsg.peer_id
-            await client.send_message(peer_id, text, reply_to=dmsg.id)
+
+            # درجا به‌عنوان اولین کامنت؛ اگر عضو گروه بحث نیستیم، اول جوین می‌شویم
+            try:
+                await client.send_message(peer_id, text, reply_to=dmsg.id)
+            except Exception as e:
+                logger.info(f"Auto comment: first try failed ({e}); joining discussion chat")
+                try:
+                    from telethon.tl.functions.channels import JoinChannelRequest
+                    await client(JoinChannelRequest(dmsg.peer_id))
+                    await asyncio.sleep(1.0)
+                except Exception as je:
+                    logger.warning(f"Auto comment: join failed: {je}")
+                await asyncio.sleep(0.5)
+                await client.send_message(peer_id, text, reply_to=dmsg.id)
             logger.success(f"Auto comment sent on post {event.message.id}: {text!r}")
         except Exception as e:
             logger.error(f"Auto comment error: {e}")

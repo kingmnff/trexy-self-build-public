@@ -140,8 +140,45 @@ async def handle_comment_text(message: Message) -> bool:
         return True
     field = draft.get("field")
     if field == "channel":
-        await db.update_session_settings(session["id"], comment_channel=text[:200])
-        await message.answer(f"✅ کانال ثبت شد:\n<code>{text[:200]}</code>")
+        # ذخیرهٔ آیدی عددی کانال (resolve با سشن متصل)
+        raw = text[:200]
+        channel_id = None
+        channel_title = None
+        try:
+            from core.client import clients
+            from telethon import utils as tl_utils
+            client = clients.get_client(session["id"])
+            if client:
+                ent = await client.get_entity(raw)
+                channel_id = tl_utils.get_peer_id(ent)
+                channel_title = getattr(ent, "title", None) or getattr(ent, "username", None)
+        except Exception as e:
+            channel_id = None
+        if channel_id is not None:
+            await db.update_session_settings(
+                session["id"],
+                comment_channel=str(channel_id),
+                comment_channel_title=str(channel_title or "")[:120],
+            )
+            extra = f"\nنام: <b>{channel_title}</b>" if channel_title else ""
+            await message.answer(f"✅ آیدی کانال ذخیره شد:\n<code>{channel_id}</code>{extra}")
+        elif raw.lstrip("-").isdigit():
+            await db.update_session_settings(
+                session["id"],
+                comment_channel=str(int(raw)),
+                comment_channel_title="",
+            )
+            await message.answer(f"✅ آیدی کانال ذخیره شد:\n<code>{raw}</code>")
+        else:
+            await db.update_session_settings(
+                session["id"],
+                comment_channel=raw,
+                comment_channel_title="",
+            )
+            await message.answer(
+                f"⚠️ آیدی عددی پیدا نشد؛ همان متن ذخیره شد:\n<code>{raw}</code>\n"
+                "برای اطمینان از «ایدی @یوزرنیم» استفاده کن یا آیدی عددی کانال را بفرست."
+            )
     else:
         await db.update_session_settings(session["id"], comment_text=text[:1000])
         await message.answer(f"✅ متن کامنت ثبت شد:\n{text[:1000]}")

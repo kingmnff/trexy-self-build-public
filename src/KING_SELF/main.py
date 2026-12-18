@@ -201,6 +201,15 @@ async def main():
 
     dp.include_router(_comment_router)
 
+    from panels.quickreply_panel import has_qr_draft, handle_qr_text
+    _qr_router = _Router(name="qr_text")
+
+    @_qr_router.message(F.text, lambda m: has_qr_draft(m.from_user.id if m.from_user else 0))
+    async def _qr_text_handler(message: Message):
+        await handle_qr_text(message)
+
+    dp.include_router(_qr_router)
+
 
     # ===== /start =====
     @dp.message(CommandStart())
@@ -313,6 +322,11 @@ async def main():
     async def comment_cb(callback: CallbackQuery):
         from panels.comment_panel import handle_comment
         await handle_comment(callback)
+
+    @dp.callback_query(F.data.startswith("qr:"))
+    async def qr_cb(callback: CallbackQuery):
+        from panels.quickreply_panel import handle_qr
+        await handle_qr(callback)
 
     @dp.callback_query(F.data.startswith("admin:check_session:"))
     async def check_session_cb(callback: CallbackQuery):
