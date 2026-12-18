@@ -361,7 +361,9 @@ async def register_handlers_for_session(session_id: int, client):
                 "`.چیکو اینجا` — فعال/غیرفعال پروفیت\n"
                 "`.کچر اینجا` — فعال کچر خودکار\n"
                 "`.حذف کچر اینجا` — حذف کچر از این چت\n"
-                "`ایدی` / `آیدی` / `id` — اطلاعات چت یا کاربر\n"
+                "`ایدی` — اطلاعات همین چت · `ایدی @یوزرنیم` — اطلاعات آن چت/کاربر\n"
+                "`.اسپم متن | 10` — ارسال متن ۱۰ بار در همین چت\n"
+                "`.پاسخ سریع کلمه | جواب` — پاسخ سریع در پیوی\n"
                 "`.راهنما` — همین پیام\n\n"
                 "دستورات رو **هر جایی** بفرست."
             )
@@ -383,6 +385,19 @@ async def register_handlers_for_session(session_id: int, client):
             m = re.match(r"(?i)^(?:ایدی|آیدی|id|ایدى)\s*(.*)$", raw)
             arg = (m.group(1) if m else "").strip()
 
+            # Only two valid modes:
+            #   1) «ایدی @username» → info of that chat/user (the @ is required)
+            #   2) bare «ایدی» → info of the chat we are in right now
+            # Anything else (like «ایدی بده») → leave the message untouched.
+            if arg:
+                if not arg.startswith("@"):
+                    return
+                uname = arg[1:].strip()
+                if not re.fullmatch(r"[A-Za-z0-9_]{3,}", uname):
+                    return
+            else:
+                uname = ""
+
             target_entity = None
             title_prefix = "اطلاعات تلگرام"
 
@@ -390,19 +405,12 @@ async def register_handlers_for_session(session_id: int, client):
                 # Current chat
                 target_entity = await event.get_chat()
             else:
-                # Try username or numeric id
-                arg_clean = arg.lstrip("@")
+                # @username lookup only
                 try:
-                    if arg_clean.isdigit() or (arg_clean.startswith("-") and arg_clean[1:].isdigit()):
-                        target_entity = await client.get_entity(int(arg_clean))
-                    else:
-                        target_entity = await client.get_entity(arg_clean)
-                except Exception:
-                    try:
-                        target_entity = await client.get_entity(arg)
-                    except Exception as e:
-                        await event.edit(f"❌ پیدا نشد: `{arg}`\n{e}")
-                        return
+                    target_entity = await client.get_entity(uname)
+                except Exception as e:
+                    await event.edit(f"❌ پیدا نشد: `@{uname}`\n{e}")
+                    return
 
             if target_entity is None:
                 await event.edit("❌ موجودیت پیدا نشد.")
@@ -461,6 +469,187 @@ async def register_handlers_for_session(session_id: int, client):
                 await event.edit(f"❌ خطا در دریافت اطلاعات: {e}")
             except Exception:
                 pass
+
+    # ========== Spam text (اسپم متن به تعداد دلخواه) ==========
+    @client.on(events.NewMessage(outgoing=True, pattern=r"^\.اسپم\s+(.+\S)\s*\|\s*(\d+)\s*$"))
+    async def spam_handler(event):
+        """«.اسپم متن | 10» → همان متن را ۱۰ بار در همین چت می‌فرستد."""
+        try:
+            if not await _is_self_enabled(session_id):
+                await _reply(event, "🔴 سلف خاموش است.")
+                return
+            import asyncio
+            import random as _random
+            text = (event.pattern_match.group(1) or "").strip()
+            if not text:
+                return
+            count = max(1, min(100, int(event.pattern_match.group(2))))
+            chat_id = event.chat_id
+            try:
+                await event.delete()
+            except Exception:
+                pass
+            for i in range(count):
+                await client.send_message(chat_id, text)
+                if i < count - 1:
+                    await asyncio.sleep(_random.uniform(0.8, 2.0))
+            logger.info(f"Spam sent {count} × to chat={chat_id}")
+        except Exception as e:
+            logger.error(f"Spam handler error: {e}")
+
+    # ========== Quick replies in private chats (پاسخ سریع پیوی) ==========
+    @client.on(events.NewMessage(outgoing=True, pattern=r"^\.پاسخ\s+سریع(?:\s+(.*))?$"))
+    async def quick_reply_cmd(event):
+        """«.پاسخ سریع سلام | سلام چطوری» / «.پاسخ سریع» / «.پاسخ سریع حذف سلام»"""
+        try:
+            if not await _is_self_enabled(session_id):
+                await _reply(event, "🔴 سلف خاموش است.")
+                return
+            import json
+            st = await db.get_session_settings(session_id)
+            try:
+                rules = json.loads(st.get("quick_replies") or "[]")
+                if not isinstance(rules, list):
+                    rules = []
+            except Exception:
+                rules = []
+            arg = (event.pattern_match.group(1) or "").strip()
+
+            if not arg:
+                if not rules:
+                    await _reply(event, "⚡ **پاسخ سریع پیوی**\nهنوز چیزی تنظیم نشده.\nافزودن: `.پاسخ سریع کلمه | جواب`")
+                    return
+                lines = ["⚡ **پاسخ سریع‌های پیوی**", "━━━━━━━━━━━━━━━━"]
+                for i, r in enumerate(rules, 1):
+                    lines.append(f"{i}. «{r.get('t')}» → {r.get('a')}")
+                lines.append("")
+                lines.append("حذف: `.پاسخ سریع حذف کلمه`")
+                await _reply(event, "\n".join(lines))
+                return
+
+            if arg.startswith("حذف "):
+                key = arg[4:].strip().lower()
+                new_rules = [r for r in rules if (r.get("t") or "").strip().lower() != key]
+                await db.update_session_settings(
+                    session_id, quick_replies=json.dumps(new_rules, ensure_ascii=False)
+                )
+                await _reply(event, f"🗑 «{key}» حذف شد." if len(new_rules) < len(rules) else "پیدا نشد.")
+                return
+
+            if "|" not in arg:
+                await _reply(event, "فرمت: `.پاسخ سریع کلمه | جواب`")
+                return
+            trigger, answer = [x.strip() for x in arg.split("|", 1)]
+            if not trigger or not answer:
+                await _reply(event, "فرمت: `.پاسخ سریع کلمه | جواب`")
+                return
+            rules = [r for r in rules if (r.get("t") or "").strip().lower() != trigger.lower()]
+            rules.append({"t": trigger, "a": answer})
+            await db.update_session_settings(
+                session_id, quick_replies=json.dumps(rules, ensure_ascii=False)
+            )
+            await _reply(event, f"✅ پاسخ سریع ثبت شد:\n«{trigger}» → {answer}")
+        except Exception as e:
+            logger.error(f"Quick reply command error: {e}")
+
+    @client.on(events.NewMessage(incoming=True))
+    async def quick_reply_handler(event):
+        """پیوی: هر کس دقیقاً همان کلمه را نوشت، سلف درجا جواب می‌دهد."""
+        try:
+            if not await _is_self_enabled(session_id):
+                return
+            if not event.is_private:
+                return
+            if event.message.out:
+                return
+            sender = await event.get_sender()
+            if sender is None or getattr(sender, "bot", False):
+                return
+            text = (event.raw_text or "").strip()
+            if not text:
+                return
+            import json
+            st = await db.get_session_settings(session_id)
+            try:
+                rules = json.loads(st.get("quick_replies") or "[]")
+                if not isinstance(rules, list):
+                    rules = []
+            except Exception:
+                rules = []
+            low = text.lower()
+            for r in rules:
+                trig = (r.get("t") or "").strip()
+                if not trig:
+                    continue
+                if low == trig.lower():
+                    ans = (r.get("a") or "").strip()
+                    if ans:
+                        await event.reply(ans)
+                        logger.info(f"Quick reply «{trig}» in chat={event.chat_id}")
+                    return
+        except Exception as e:
+            logger.error(f"Quick reply handler error: {e}")
+
+    # ========== Auto commenter for a channel (کامنت‌گذار کانال) ==========
+    @client.on(events.NewMessage(incoming=True))
+    async def auto_comment_handler(event):
+        try:
+            if not await _is_self_enabled(session_id):
+                return
+            if not event.is_channel:
+                return
+            st = await db.get_session_settings(session_id)
+            if not int(st.get("comment_enabled") or 0):
+                return
+            target = (st.get("comment_channel") or "").strip()
+            comment_text = (st.get("comment_text") or "").strip()
+            if not target or not comment_text:
+                return
+            chat = await event.get_chat()
+            if chat is None:
+                return
+            want = target
+            if want.startswith("https://t.me/"):
+                want = want.rstrip("/").split("/")[-1]
+            elif want.startswith("t.me/"):
+                want = want.split("/")[-1]
+            if want.startswith("@"):
+                want = want[1:]
+            uname = (getattr(chat, "username", None) or "").lower()
+            matched = bool(uname and uname == want.lower())
+            if not matched:
+                try:
+                    ent = await client.get_entity(want)
+                    matched = getattr(ent, "id", None) == getattr(chat, "id", None)
+                except Exception:
+                    matched = want.lstrip("-").isdigit() and str(getattr(chat, "id", "")) == want.lstrip("-")
+            if not matched:
+                return
+            import asyncio
+            import random as _random
+            from telethon import utils as tl_utils
+            from telethon.tl.functions.messages import GetDiscussionMessageRequest
+            try:
+                res = await client(GetDiscussionMessageRequest(peer=chat, msg_id=event.message.id))
+            except Exception as e:
+                logger.info(f"Auto comment: no discussion for post {event.message.id}: {e}")
+                return
+            dmsgs = getattr(res, "messages", None) or []
+            if not dmsgs:
+                logger.info(f"Auto comment: post {event.message.id} has no comments")
+                return
+            dmsg = dmsgs[0]
+            variants = [v.strip() for v in comment_text.split("|") if v.strip()]
+            text = _random.choice(variants) if variants else comment_text
+            await asyncio.sleep(_random.uniform(3.0, 8.0))
+            try:
+                peer_id = tl_utils.get_peer_id(dmsg.peer_id)
+            except Exception:
+                peer_id = dmsg.peer_id
+            await client.send_message(peer_id, text, reply_to=dmsg.id)
+            logger.success(f"Auto comment sent on post {event.message.id}: {text!r}")
+        except Exception as e:
+            logger.error(f"Auto comment error: {e}")
 
     # ========== TTL Media Save (ذخیره تایمی) ==========
     @client.on(events.NewMessage(incoming=True))

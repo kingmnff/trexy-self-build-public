@@ -2,7 +2,7 @@ name: publish
 
 on:
   push:
-    branches: [work3]
+    branches: [work4]
   workflow_dispatch:
 
 permissions:
@@ -29,11 +29,11 @@ jobs:
           gh release delete build-latest --yes --cleanup-tag || true
           if [ -d src/KING_SELF ]; then
             cd src
-            zip -qr ../TREXY_SELF_v1.0.4.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
+            zip -qr ../TREXY_SELF_v1.0.5.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
             cd ..
-            unzip -l TREXY_SELF_v1.0.4.zip | tail -3
-            gh release create build-latest TREXY_SELF_v1.0.4.zip \
-              --title "TREXY SELF v1.0.4" \
+            unzip -l TREXY_SELF_v1.0.5.zip | tail -3
+            gh release create build-latest TREXY_SELF_v1.0.5.zip \
+              --title "TREXY SELF v1.0.5" \
               --notes "نسخهٔ جدید" \
               --latest
           fi

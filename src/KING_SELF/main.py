@@ -192,6 +192,15 @@ async def main():
 
     dp.include_router(_tabchi_router)
 
+    from panels.comment_panel import has_comment_draft, handle_comment_text
+    _comment_router = _Router(name="comment_text")
+
+    @_comment_router.message(F.text, lambda m: has_comment_draft(m.from_user.id if m.from_user else 0))
+    async def _comment_text_handler(message: Message):
+        await handle_comment_text(message)
+
+    dp.include_router(_comment_router)
+
 
     # ===== /start =====
     @dp.message(CommandStart())
@@ -299,6 +308,11 @@ async def main():
     async def tabchi_cb(callback: CallbackQuery):
         from panels.tabchi_panel import handle_tabchi
         await handle_tabchi(callback)
+
+    @dp.callback_query(F.data.startswith("comment:"))
+    async def comment_cb(callback: CallbackQuery):
+        from panels.comment_panel import handle_comment
+        await handle_comment(callback)
 
     @dp.callback_query(F.data.startswith("admin:check_session:"))
     async def check_session_cb(callback: CallbackQuery):

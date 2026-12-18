@@ -434,9 +434,17 @@ async def _handle_panel_callbacks_inner(callback: CallbackQuery, data: str, user
         builder.row(
             InlineKeyboardButton(text="✨ استایل پیام", callback_data="panel:style"),
         )
+        builder.row(
+            InlineKeyboardButton(text="💬 کامنت‌گذار کانال", callback_data="panel:autocomment"),
+        )
         builder.row(InlineKeyboardButton(text="🔙 بازگشت", callback_data="panel:home"))
         await edit_callback_message(callback, text, reply_markup=builder.as_markup())
         await callback.answer()
+        return
+
+    if data == "panel:autocomment":
+        from panels.comment_panel import show_comment_panel
+        await show_comment_panel(callback)
         return
 
     if data == "panel:tabchi" or data.startswith("tabchi:"):
