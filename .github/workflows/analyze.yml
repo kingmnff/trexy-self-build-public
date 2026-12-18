@@ -1,0 +1,128 @@
+name: analyze
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [source]
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: source
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install analyzers
+        run: pip install --quiet ruff pyflakes
+
+      - name: Undefined names (F821)
+        run: |
+          echo "===== F821 undefined name ====="
+          ruff check --select F821 --output-format concise src/KING_SELF || true
+
+      - name: Undefined names in annotations (F821 + F722)
+        run: |
+          echo "===== F401 unused imports ====="
+          ruff check --select F401 --output-format concise src/KING_SELF || true
+          echo "===== F811 redefinition ====="
+          ruff check --select F811 --output-format concise src/KING_SELF || true
+          echo "===== F841 unused variable ====="
+          ruff check --select F841 --output-format concise src/KING_SELF || true
+
+      - name: Duplicate function definitions
+        run: |
+          python3 - <<'PY'
+          import ast, pathlib, collections
+          for p in sorted(pathlib.Path('src/KING_SELF').rglob('*.py')):
+              try:
+                  tree = ast.parse(p.read_text(encoding='utf-8'))
+              except SyntaxError as e:
+                  print(f'SYNTAX ERROR {p}:{e.lineno}: {e.msg}')
+                  continue
+              for node in ast.walk(tree):
+                  if isinstance(node, (ast.Module, ast.ClassDef)):
+                      names = collections.Counter()
+                      for child in node.body:
+                          if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                              names[child.name] += 1
+                      for name, n in names.items():
+                          if n > 1:
+                              print(f'DUPLICATE {p}: {name} defined {n}x')
+          PY
+
+      - name: Bare except / mutable default / await-outside-async smells
+        run: |
+          python3 - <<'PY'
+          import ast, pathlib
+          for p in sorted(pathlib.Path('src/KING_SELF').rglob('*.py')):
+              try:
+                  tree = ast.parse(p.read_text(encoding='utf-8'))
+              except SyntaxError:
+                  continue
+              for node in ast.walk(tree):
+                  if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                      for d in list(node.args.defaults) + [x for x in node.args.kw_defaults if x]:
+                          if isinstance(d, (ast.List, ast.Dict, ast.Set)):
+                              print(f'MUTABLE-DEFAULT {p}:{node.lineno} {node.name}')
+          PY
+
+      - name: Attribute usage vs definitions
+        run: |
+          python3 - <<'PY'
+          import ast, pathlib, collections
+          root = pathlib.Path('src/KING_SELF')
+          # collect class methods
+          classes = {}
+          for p in root.rglob('*.py'):
+              try:
+                  tree = ast.parse(p.read_text(encoding='utf-8'))
+              except SyntaxError:
+                  continue
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.ClassDef):
+                      methods = set()
+                      for c in node.body:
+                          if isinstance(c, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                              methods.add(c.name)
+                          elif isinstance(c, ast.Assign):
+                              for t in c.targets:
+                                  if isinstance(t, ast.Name):
+                                      methods.add(t.id)
+                      classes.setdefault(node.name, set()).update(methods)
+          # find singleton instances and their classes
+          singles = {}
+          for p in root.rglob('*.py'):
+              try:
+                  tree = ast.parse(p.read_text(encoding='utf-8'))
+              except SyntaxError:
+                  continue
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call):
+                      fn = node.value.func
+                      if isinstance(fn, ast.Name) and fn.id in classes:
+                          for t in node.targets:
+                              if isinstance(t, ast.Name):
+                                  singles[t.id] = fn.id
+          print('singletons:', singles)
+          used = collections.defaultdict(set)
+          for p in root.rglob('*.py'):
+              try:
+                  tree = ast.parse(p.read_text(encoding='utf-8'))
+              except SyntaxError:
+                  continue
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+                      if node.value.id in singles:
+                          used[node.value.id].add((node.attr, str(p.relative_to(root)), node.lineno))
+          for name, cls in singles.items():
+              missing = sorted({(a, f, l) for a, f, l in used[name] if a not in classes[cls]})
+              if missing:
+                  print(f'--- {name} ({cls}) MISSING ATTRIBUTES ---')
+                  for a, f, l in missing:
+                      print(f'  {name}.{a}  at {f}:{l}')
+          PY
