@@ -5,6 +5,9 @@ on:
   push:
     branches: [source]
 
+permissions:
+  contents: write
+
 jobs:
   package:
     runs-on: ubuntu-latest
@@ -24,11 +27,25 @@ jobs:
       - name: Package
         run: |
           cd src
-          zip -qr ../TREXY_SELF.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
+          zip -qr ../TREXY_SELF_v1.0.1.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
           cd ..
-          unzip -l TREXY_SELF.zip | tail -5
+          unzip -l TREXY_SELF_v1.0.1.zip | tail -5
 
       - uses: actions/upload-artifact@v4
         with:
           name: TREXY_SELF
-          path: TREXY_SELF.zip
+          path: TREXY_SELF_v1.0.1.zip
+
+      - name: Publish ZIP on a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view build-latest >/dev/null 2>&1; then
+            gh release upload build-latest TREXY_SELF_v1.0.1.zip --clobber
+          else
+            gh release create build-latest TREXY_SELF_v1.0.1.zip \
+              --title "TREXY SELF v1.0.1" \
+              --notes "ZIP آمادهٔ آپلود روی هاست (KING_SELF)" \
+              --latest
+          fi
+          gh release view build-latest --json assets -q '.assets[].url'
