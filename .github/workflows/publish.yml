@@ -2,7 +2,7 @@ name: publish
 
 on:
   push:
-    branches: [work]
+    branches: [work2]
   workflow_dispatch:
 
 permissions:
