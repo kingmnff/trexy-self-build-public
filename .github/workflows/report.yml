@@ -1,0 +1,56 @@
+name: report
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [source]
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install analyzers
+        run: pip install --quiet ruff
+
+      - name: Build report
+        run: |
+          {
+            echo "# KING_SELF static analysis"
+            echo
+            echo "## ruff F821 / F811"
+            echo '```'
+            ruff check --select F821,F811 --output-format concise src/KING_SELF || true
+            echo '```'
+            echo
+            echo "## ruff F401 / F722 / F841 / E9"
+            echo '```'
+            ruff check --select F401,F722,F841,E9 --output-format concise src/KING_SELF || true
+            echo '```'
+            echo
+            echo "## deep analysis"
+            echo '```'
+            python3 tools/deepcheck.py
+            echo '```'
+          } > report.md
+          cat report.md
+
+      - name: Publish report branch
+        run: |
+          git config user.name "trexy-build"
+          git config user.email "trexy-build@users.noreply.github.com"
+          cp report.md /tmp/report.md
+          git checkout -B report
+          cp /tmp/report.md report.md
+          git add -f report.md
+          git commit -m "Static analysis report" || echo "no change"
+          git push -f origin report
