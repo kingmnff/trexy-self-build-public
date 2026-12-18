@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     # Security
     ADMIN_ID: int = Field(default=6336410978, description="Main admin Telegram user ID")
 
+    # Mini App
+    WEBAPP_URL: str = Field(default="", description="Mini App URL (https) shown as button")
+
     # Paths
     DATABASE_PATH: str = Field(default="database/trexy_self.db")
     SESSIONS_DIR: str = Field(default="sessions")

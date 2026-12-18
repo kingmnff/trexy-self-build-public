@@ -110,6 +110,17 @@ async def get_main_keyboard(user_id: int):
         InlineKeyboardButton(text="📖 راهنما و دستورها", callback_data="panel:help"),
     )
 
+    webapp_url = (getattr(settings, "WEBAPP_URL", "") or "").strip()
+    if webapp_url:
+        try:
+            from aiogram.types import WebAppInfo
+            builder.row(InlineKeyboardButton(
+                text="🌐 مینی‌اپ", web_app=WebAppInfo(url=webapp_url), style=False,
+            ))
+        except Exception as e:
+            from loguru import logger
+            logger.warning(f"webapp button skipped: {e}")
+
     builder.row(InlineKeyboardButton(text="🔄 تازه‌سازی داشبورد", callback_data="panel:home"))
     builder.row(InlineKeyboardButton(text="❌ بستن پنل", callback_data="panel:close"))
     return builder.as_markup()
