@@ -1,0 +1,9 @@
+telethon>=1.36.0
+aiogram>=3.32.0
+aiosqlite>=0.20.0
+apscheduler>=3.10.4
+python-dotenv>=1.0.1
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+loguru>=0.7.2
+aiofiles>=24.1.0
