@@ -567,6 +567,26 @@ MEOWIE_ACTION_FRAGS = ["فروش", "بده پیشی", "بده بچه", "بپوخ
 MEOWIE_FISH_BTN_MAP_EXTRA = {
     "فروش": ["فروش", "فروش ماهی"],
 }
+# Fridge menu buttons (the menu that opens right after «یخچال میویی»)
+MEOWIE_FRIDGE_BTN_MAP = {
+    "بده پیشی بخوره": ["بده پیشی", "پیشی بخوره"],
+    "بده بچه بخوره": ["بده بچه", "بچه"],
+    "فروش": ["فروش ماهی", "فروش"],
+    "بپوخش": ["بپوخش", "بپوخه", "بپز", "بپوش"],
+}
+MEOWIE_FRIDGE_PRIORITY_DEFAULT = ["بده پیشی بخوره", "بده بچه بخوره", "فروش", "بپوخش"]
+
+
+def _fridge_priority_from_settings(st: dict) -> list:
+    """«اولویت یخچال» — ordered fridge-menu actions (default: بده پیشی بخوره)."""
+    import json
+    try:
+        prio = json.loads(st.get("meowie_fridge_priority") or "[]")
+        if isinstance(prio, list) and prio:
+            return [str(x) for x in prio]
+    except Exception:
+        pass
+    return list(MEOWIE_FRIDGE_PRIORITY_DEFAULT)
 
 
 def _btn_text(btn) -> str:
@@ -624,6 +644,31 @@ def _find_cooked_or_any_fish_button(message, prefer_cooked: bool = True):
             if c[3]:
                 return c[0], c[1], c[2]
     return candidates[0][0], candidates[0][1], candidates[0][2]
+
+
+def _pick_fridge_fish(message):
+    """Pick a fish from the fridge fish list.
+    Returns (row, col, btn, is_cooked); prefers «پخته شده», else a «خام» fish.
+    """
+    buttons = getattr(message, "buttons", None) or []
+    cooked = None
+    raw = None
+    for ri, row in enumerate(buttons):
+        for ci, btn in enumerate(row):
+            t = _btn_text(btn)
+            if not t:
+                continue
+            if any(a in t for a in MEOWIE_ACTION_FRAGS if a not in MEOWIE_COOKED_FRAGS):
+                continue
+            if any(c in t for c in MEOWIE_COOKED_FRAGS):
+                if cooked is None:
+                    cooked = (ri, ci, btn, True)
+            elif any(r in t for r in MEOWIE_RAW_FRAGS):
+                if raw is None:
+                    raw = (ri, ci, btn, False)
+            elif raw is None:
+                raw = (ri, ci, btn, False)
+    return cooked or raw
 
 
 async def _click_button(message, fragments: list[str]) -> bool:
@@ -828,146 +873,128 @@ async def _meowie_do_fish(client, chat_id: int, priority: list) -> str | None:
         return None
 
 
-async def _meowie_fridge_cycle(client, chat_id: int, state: dict) -> dict:
+async def _meowie_fridge_cycle(
+    client, chat_id: int, state: dict, priority: list | None = None
+) -> dict:
     """
-    One step of fridge cycle.
-    state keys: status (idle|cooking|ready|pending), last_check (iso), cooking_until (iso)
-    - If cooking and not yet due: skip
-    - Open fridge, if raw: cook one, set cooking_until +10min
-    - If no raw but has fish: feed/action on fish (prefer cooked / priority)
-    - If empty: schedule next check
+    One step of the meowie fridge cycle.
+
+    Flow:
+      1. send «یخچال میویی» → fridge menu (فروش ماهی / بده پیشی بخوره /
+         بده بچه بخوره / بپوخش)
+      2. press the menu button picked by «اولویت یخچال» (default «بده پیشی بخوره»)
+      3. fridge fish list appears:
+         - cooked fish (پخته شده) exists → press it (action done)
+         - else press a raw fish (خام) → «بپوخش» → confirm ✅ (left tick) → cooking
+      4. cooking takes ~10 minutes; the loop runs again when done and then the
+         same fridge priority is applied to the cooked fish.
     """
     import asyncio
     now = datetime.now(timezone.utc)
+    priority = list(priority or MEOWIE_FRIDGE_PRIORITY_DEFAULT)
     status = state.get("status") or "idle"
-    cooking_until_s = state.get("cooking_until")
-    if cooking_until_s:
-        try:
-            cu = datetime.fromisoformat(cooking_until_s)
-            if cu.tzinfo is None:
-                cu = cu.replace(tzinfo=timezone.utc)
-            if now < cu:
-                return state  # still cooking
-        except Exception:
-            pass
+    cooking_until = _parse_last_run(state.get("cooking_until"))
+    if status == "cooking" and cooking_until and now < cooking_until:
+        return state
+
+    def _done(next_minutes: int = 15):
+        state["status"] = "idle"
+        state["last_check"] = now.isoformat()
+        state["next_check"] = (now + timedelta(minutes=next_minutes)).isoformat()
+        state.pop("cooking_until", None)
+        return state
 
     try:
         sent, menu = await _send_and_get_menu(
             client, chat_id, "یخچال میویی", wait=10.0, min_buttons=0, initial_delay=7.0
         )
         if not menu:
-            # maybe text-only empty fridge
-            state["status"] = "idle"
-            state["last_check"] = now.isoformat()
-            state["next_check"] = (now + timedelta(minutes=15)).isoformat()
-            return state
+            logger.info(f"fridge: no menu chat={chat_id}")
+            return _done()
 
-        # --- Try cook a raw fish ---
-        raw_btn = _find_raw_fish_button(menu)
-        if raw_btn:
-            ri, ci, _ = raw_btn
-            try:
-                await menu.click(ri, ci)
-                logger.info(f"fridge: clicked raw fish r={ri} c={ci} chat={chat_id}")
-            except Exception as e:
-                logger.warning(f"fridge click raw fail: {e}")
-                state["last_check"] = now.isoformat()
-                return state
+        # ---- step 1: press the fridge action from «اولویت یخچال» ----
+        target = menu
+        available = [_btn_text(b) for row in (menu.buttons or []) for b in row]
+        chosen_key = None
+        for key in priority:
+            frags = MEOWIE_FRIDGE_BTN_MAP.get(key, [key])
+            if any(frag in t for t in available for frag in frags if frag):
+                chosen_key = key
+                break
+        if chosen_key:
+            frags = MEOWIE_FRIDGE_BTN_MAP.get(chosen_key, [chosen_key])
+            if not await _click_button(menu, frags):
+                logger.info(f"fridge: action click fail key={chosen_key} chat={chat_id}")
+                return _done()
+            logger.info(f"fridge: pressed «{chosen_key}» chat={chat_id}")
             await asyncio.sleep(2.0)
-            # after selecting fish, look for cook button on new OR edited message
-            cook_menu = await _wait_menu_update(
-                client, chat_id, menu, timeout=10.0, min_buttons=1, require_frags=MEOWIE_COOK_FRAGS
+            nxt = await _wait_menu_update(
+                client, chat_id, menu, timeout=10.0, min_buttons=1,
+                require_frags=MEOWIE_RAW_FRAGS + MEOWIE_COOKED_FRAGS + MEOWIE_COOK_FRAGS,
             )
-            target = cook_menu or menu
-            if not await _click_button(target, MEOWIE_COOK_FRAGS):
-                logger.info(f"fridge: cook button not found chat={chat_id} (retry plain)")
-                latest = await _wait_bot_menu(client, chat_id, sent.id, timeout=4.0, min_buttons=1)
-                target2 = latest or target
-                if not await _click_button(target2, MEOWIE_COOK_FRAGS):
-                    logger.info(f"fridge: cook button still not found chat={chat_id}")
-                    state["last_check"] = now.isoformat()
-                    return state
-                target = target2
-            await asyncio.sleep(1.5)
-            # confirm dialog (new or edited)
-            conf = await _wait_menu_update(
-                client, chat_id, target, timeout=8.0, min_buttons=1, require_frags=MEOWIE_CONFIRM_OK
-            )
-            if not conf:
-                conf = await _wait_bot_menu(client, chat_id, (cook_menu or menu).id, timeout=5.0, min_buttons=1)
-            if conf:
-                clicked = await _click_button(conf, MEOWIE_CONFIRM_OK)
-                if not clicked:
-                    try:
-                        await conf.click(0, 0)
-                        clicked = True
-                    except Exception:
-                        pass
-                if clicked:
-                    logger.info(f"fridge: started cooking chat={chat_id}")
-                    state["status"] = "cooking"
-                    # user requested ~10 minutes
-                    state["cooking_until"] = (now + timedelta(minutes=10)).isoformat()
-                    state["last_check"] = now.isoformat()
-                    state["next_check"] = state["cooking_until"]
-                    return state
+            if not nxt:
+                nxt = await _wait_bot_menu(client, chat_id, sent.id, timeout=6.0, min_buttons=1)
+            if nxt:
+                target = nxt
+
+        # ---- step 2: fish list — cooked first, else raw (to cook) ----
+        picked = _pick_fridge_fish(target)
+        if not picked:
+            logger.info(f"fridge: no fish button chat={chat_id}")
+            return _done()
+        ri, ci, btn, is_cooked = picked
+        try:
+            await target.click(ri, ci)
+        except Exception as e:
+            logger.warning(f"fridge: fish click fail r={ri} c={ci}: {e}")
+            return _done()
+        logger.info(
+            f"fridge: clicked {'cooked' if is_cooked else 'raw'} fish "
+            f"«{_btn_text(btn)}» chat={chat_id}"
+        )
+
+        if is_cooked:
+            return _done()
+
+        # ---- raw fish → «بپوخش» then confirm ✅ (left tick) ----
+        await asyncio.sleep(2.0)
+        cook_menu = await _wait_menu_update(
+            client, chat_id, target, timeout=10.0, min_buttons=1,
+            require_frags=MEOWIE_COOK_FRAGS,
+        )
+        if not cook_menu:
+            cook_menu = await _wait_bot_menu(client, chat_id, sent.id, timeout=6.0, min_buttons=1)
+        if not cook_menu or not await _click_button(cook_menu, MEOWIE_COOK_FRAGS):
+            logger.info(f"fridge: cook button not found chat={chat_id}")
+            return _done()
+        logger.info(f"fridge: pressed بپوخش chat={chat_id}")
+        await asyncio.sleep(1.5)
+
+        conf = await _wait_menu_update(
+            client, chat_id, cook_menu, timeout=8.0, min_buttons=1,
+            require_frags=MEOWIE_CONFIRM_OK,
+        )
+        if not conf:
+            conf = await _wait_bot_menu(client, chat_id, sent.id, timeout=5.0, min_buttons=1)
+        confirmed = False
+        if conf:
+            if await _click_button(conf, MEOWIE_CONFIRM_OK):
+                confirmed = True
             else:
-                # maybe no confirm needed and cooking started
-                logger.info(f"fridge: no confirm dialog, assume cooking started chat={chat_id}")
-                state["status"] = "cooking"
-                state["cooking_until"] = (now + timedelta(minutes=10)).isoformat()
-                state["last_check"] = now.isoformat()
-                state["next_check"] = state["cooking_until"]
-                return state
-            state["last_check"] = now.isoformat()
-            return state
+                try:
+                    await conf.click(0, 0)
+                    confirmed = True
+                except Exception as e:
+                    logger.warning(f"fridge: confirm tick click fail: {e}")
+        if not confirmed:
+            logger.info(f"fridge: confirm dialog not found chat={chat_id}")
+            return _done()
 
-        # No raw — try act on a fish (prefer cooked when we just finished cooking)
-        prefer_cooked = status in ("cooking", "ready") or bool(cooking_until_s)
-        fish_btn = _find_cooked_or_any_fish_button(menu, prefer_cooked=prefer_cooked)
-        if fish_btn:
-            ri, ci, _ = fish_btn
-            try:
-                await menu.click(ri, ci)
-                logger.info(f"fridge: clicked fish item r={ri} c={ci} chat={chat_id}")
-            except Exception as e:
-                logger.warning(f"fridge click fish fail: {e}")
-                state["last_check"] = now.isoformat()
-                return state
-            await asyncio.sleep(2.0)
-            feed_menu = await _wait_menu_update(
-                client, chat_id, menu, timeout=8.0, min_buttons=1, require_frags=MEOWIE_FEED_FRAGS
-            )
-            if not feed_menu:
-                feed_menu = await _wait_bot_menu(client, chat_id, sent.id, timeout=5.0, min_buttons=1)
-            target = feed_menu or menu
-            # prefer feed to pishi (common priority after fridge)
-            if await _click_button(target, MEOWIE_FEED_FRAGS):
-                logger.info(f"fridge: fed pishi chat={chat_id}")
-                state["status"] = "idle"
-                state["last_check"] = now.isoformat()
-                state["next_check"] = (now + timedelta(minutes=15)).isoformat()
-                state.pop("cooking_until", None)
-                return state
-            # try other actions from map
-            for key, frags in [
-                ("بده بچه بخوره", MEOWIE_FISH_BTN_MAP.get("بده بچه بخوره", ["بچه"])),
-                ("فروش", MEOWIE_FISH_BTN_MAP.get("فروش", ["فروش"])),
-            ]:
-                if await _click_button(target, frags):
-                    logger.info(f"fridge: action {key} chat={chat_id}")
-                    state["status"] = "idle"
-                    state["last_check"] = now.isoformat()
-                    state["next_check"] = (now + timedelta(minutes=15)).isoformat()
-                    state.pop("cooking_until", None)
-                    return state
-
-        # Empty fridge
-        logger.info(f"fridge: empty chat={chat_id}")
-        state["status"] = "idle"
+        logger.info(f"fridge: cooking started chat={chat_id}")
+        state["status"] = "cooking"
+        state["cooking_until"] = (now + timedelta(minutes=10)).isoformat()
         state["last_check"] = now.isoformat()
-        state["next_check"] = (now + timedelta(minutes=15)).isoformat()
-        state.pop("cooking_until", None)
+        state["next_check"] = state["cooking_until"]
         return state
     except Exception as e:
         logger.warning(f"fridge cycle error chat={chat_id}: {e}")
@@ -1457,6 +1484,7 @@ async def run_meowie_fish():
                 fridge_all = json.loads(st.get("meowie_fridge_state") or "{}")
             except Exception:
                 fridge_all = {}
+            fridge_priority = _fridge_priority_from_settings(st)
 
             fish_changed = False
             fridge_changed = False
@@ -1477,7 +1505,7 @@ async def run_meowie_fish():
                         and _parse_last_run(fstate.get("cooking_until"))
                         and now >= _parse_last_run(fstate.get("cooking_until"))
                     ):
-                        new_state = await _meowie_fridge_cycle(client, cid, dict(fstate))
+                        new_state = await _meowie_fridge_cycle(client, cid, dict(fstate), fridge_priority)
                         fridge_all[chat_key] = new_state
                         fridge_changed = True
 
@@ -1500,7 +1528,7 @@ async def run_meowie_fish():
                     fstate = fridge_all.get(chat_key) or {}
                     fstate["status"] = "pending"
                     fstate["next_check"] = now.isoformat()  # run now / next loop
-                    new_state = await _meowie_fridge_cycle(client, cid, fstate)
+                    new_state = await _meowie_fridge_cycle(client, cid, fstate, fridge_priority)
                     fridge_all[chat_key] = new_state
                     fridge_changed = True
                 elif chosen and chosen != "یخچال":

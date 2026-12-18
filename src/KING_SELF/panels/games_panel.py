@@ -266,6 +266,9 @@ async def show_game_info(callback: CallbackQuery, game_id: str):
             InlineKeyboardButton(text="🎯 اولویت ماهی", callback_data="games:meowie_fish_priority"),
         )
         builder.row(
+            InlineKeyboardButton(text="❄️ اولویت یخچال", callback_data="games:meowie_fridge_priority"),
+        )
+        builder.row(
             InlineKeyboardButton(text="📂 گروه بازی", callback_data="games:meowie_groups"),
         )
 
@@ -994,6 +997,68 @@ async def handle_games(callback: CallbackQuery):
             builder.row(*row_btns)
         builder.row(InlineKeyboardButton(text="🔄 بازنشانی ترتیب پیش‌فرض", callback_data="games:mfp:reset"))
         builder.row(InlineKeyboardButton(text="🔙 بازگشت به میویی", callback_data="games:info:meowie"))
+        await edit_callback_message(callback, text, reply_markup=builder.as_markup())
+        await callback.answer()
+        return
+
+    if data == "games:meowie_fridge_priority" or data.startswith("games:mfrp:"):
+        session = await db.get_user_session(user_id)
+        if not session:
+            await callback.answer("اکانت متصل نیست", show_alert=True)
+            return
+        import json as _json
+        st = await db.get_session_settings(session["id"])
+        default_prio = ["بده پیشی بخوره", "بده بچه بخوره", "فروش", "بپوخش"]
+        try:
+            prio = _json.loads(st.get("meowie_fridge_priority") or "[]")
+            if not isinstance(prio, list) or not prio:
+                prio = list(default_prio)
+        except Exception:
+            prio = list(default_prio)
+
+        if data.startswith("games:mfrp:"):
+            action = data.split(":", 2)[-1]
+            if action == "reset":
+                prio = list(default_prio)
+            elif action.startswith("up_") or action.startswith("dn_"):
+                idx = int(action.split("_")[1])
+                if 0 <= idx < len(prio):
+                    if action.startswith("up_") and idx > 0:
+                        prio[idx - 1], prio[idx] = prio[idx], prio[idx - 1]
+                    elif action.startswith("dn_") and idx < len(prio) - 1:
+                        prio[idx + 1], prio[idx] = prio[idx], prio[idx + 1]
+            await db.update_session_settings(
+                session["id"], meowie_fridge_priority=_json.dumps(prio, ensure_ascii=False)
+            )
+
+        lines = [
+            "<b>❄️ اولویت دکمه‌های یخچال</b>",
+            "━━━━━━━━━━━━━━━━━━━━",
+            "وقتی «یخچال میویی» باز می‌شود، سلف اولین دکمه‌ای که در لیست هست و در منوی یخچال وجود دارد را می‌زند.",
+            "اگر ماهی پخته نشده باشد، اول «بپوخش» و تایید (✅) را می‌زند و بعد طبق همین اولویت پیش می‌رود.",
+            "",
+            "<b>ترتیب فعلی:</b>",
+        ]
+        for i, name in enumerate(prio):
+            lines.append(f"{i + 1}. {name}")
+        text = "\n".join(lines)
+        builder = InlineKeyboardBuilder()
+        for i, name in enumerate(prio):
+            row_btns = []
+            if i > 0:
+                row_btns.append(InlineKeyboardButton(text="⬆️", callback_data=f"games:mfrp:up_{i}"))
+            row_btns.append(InlineKeyboardButton(
+                text=f"{i + 1}. {name}", callback_data="games:meowie_fridge_priority"
+            ))
+            if i < len(prio) - 1:
+                row_btns.append(InlineKeyboardButton(text="⬇️", callback_data=f"games:mfrp:dn_{i}"))
+            builder.row(*row_btns)
+        builder.row(InlineKeyboardButton(
+            text="🔄 بازنشانی ترتیب پیش‌فرض", callback_data="games:mfrp:reset"
+        ))
+        builder.row(InlineKeyboardButton(
+            text="🔙 بازگشت به میویی", callback_data="games:info:meowie"
+        ))
         await edit_callback_message(callback, text, reply_markup=builder.as_markup())
         await callback.answer()
         return

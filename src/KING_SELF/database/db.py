@@ -57,6 +57,7 @@ class Database:
             ("meowie_fish_enabled", "INTEGER DEFAULT 0"),
             ("meowie_fish_last", "TEXT DEFAULT '{}'"),
             ("meowie_fish_priority", "TEXT DEFAULT '[\"یخچال\",\"بده بچه بخوره\",\"بده پیشی بخوره\",\"فروش\"]'"),
+            ("meowie_fridge_priority", "TEXT DEFAULT '[\"بده پیشی بخوره\",\"بده بچه بخوره\",\"فروش\",\"بپوخش\"]'"),
             ("meowie_fridge_state", "TEXT DEFAULT '{}'"),
             ("chico_machine_enabled", "INTEGER DEFAULT 0"),
             ("chico_machine_last", "TEXT DEFAULT '{}'"),
