@@ -162,7 +162,9 @@ async def db_suite():
         await inst.set_global("k", "v")
         print(f"  ok   global -> {await inst.get_global('k')}")
 
-        tb = await inst.create_tabchi(sid, 111, name="t1", message_text="hi", interval_seconds=300)
+        tb = await inst.create_tabchi(
+            sid, 111, "t1", "hi", -100123, "", "Target", 300
+        )
         print(f"  ok   tabchi -> {tb}")
 
         # every method the codebase calls must exist
@@ -207,6 +209,25 @@ async def db_suite():
 asyncio.run(db_suite())
 
 # ---------------------------------------------------------------- clients
+print("\n== button factory ==")
+import aiogram  # noqa: E402
+from core.ui import InlineKeyboardButton  # noqa: E402
+
+print(f"  aiogram {aiogram.__version__}")
+try:
+    btn = InlineKeyboardButton(text="🟢 روشن", callback_data="x:y")
+    print(f"  ok   styled button -> style={getattr(btn, 'style', None)!r}")
+except Exception as exc:
+    FAILS.append(f"InlineKeyboardButton(style) rejected by aiogram: {exc.__class__.__name__}: {exc}")
+    print(f"  FAIL styled button: {exc.__class__.__name__}: {exc}")
+
+try:
+    btn = InlineKeyboardButton(text="🔙 بازگشت", callback_data="x:y", style=False)
+    print(f"  ok   style=False button -> style={getattr(btn, 'style', None)!r}")
+except Exception as exc:
+    FAILS.append(f"InlineKeyboardButton(style=False) rejected: {exc.__class__.__name__}: {exc}")
+    print(f"  FAIL style=False: {exc.__class__.__name__}: {exc}")
+
 print("\n== client manager ==")
 from core.client import ClientManager  # noqa: E402
 

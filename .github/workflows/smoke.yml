@@ -22,6 +22,11 @@ jobs:
 
       - name: Smoke test
         run: |
-          echo "SMOKE_BEGIN"
-          python3 tools/smoke.py 2>&1 | tail -120
-          echo "SMOKE_END"
+          set +e
+          python3 tools/smoke.py > /tmp/smoke.log 2>&1
+          status=$?
+          grep -E "FAIL|NOTE|^== |aiogram |FAILURE|all smoke" /tmp/smoke.log || true
+          echo "--- tail ---"
+          tail -20 /tmp/smoke.log
+          echo "SMOKE_EXIT=$status"
+          exit $status
