@@ -636,8 +636,8 @@ async def register_handlers_for_session(session_id: int, client):
                 return "SUPREME" if q.lower() == "supreme" else q
         return None
 
-    async def _identify_character_name(client, event_message):
-        """Marketplace first; on timeout / not-in-records / no quality → fallback bot.
+    async def _identify_character_name(client, event_message, use_second_bot: bool = True):
+        """ربات اول (مارکت) first; on timeout / not-in-records / no quality → ربات دوم.
         Returns dict {name, quality, source} or None. source: market|fallback
         """
         import asyncio
@@ -689,7 +689,8 @@ async def register_handlers_for_session(session_id: int, client):
         else:
             logger.info("Catcher: market empty/timeout → fallback")
 
-        if CATCHER_FALLBACK_BOT and CATCHER_FALLBACK_BOT.lower() != MARKETPLACE_BOT_USERNAME.lower():
+        if use_second_bot and CATCHER_FALLBACK_BOT and CATCHER_FALLBACK_BOT.lower() != MARKETPLACE_BOT_USERNAME.lower():
+            logger.info("Catcher: trying ربات دوم")
             res2 = await _try_bot(CATCHER_FALLBACK_BOT, 5.0)
             if res2 and not res2.get("error") and res2.get("name"):
                 return {"name": res2["name"], "quality": res2.get("quality"), "source": "fallback"}
@@ -736,7 +737,10 @@ async def register_handlers_for_session(session_id: int, client):
                 return
 
             logger.info(f"Catcher spawn detected chat={chat_id} session={session_id}")
-            result = await _identify_character_name(client, event.message)
+            st_catch = await db.get_session_settings(session_id)
+            sec_raw = st_catch.get("catcher_second_bot")
+            use_second_bot = bool(int(sec_raw)) if sec_raw is not None else True
+            result = await _identify_character_name(client, event.message, use_second_bot)
             if not result or not isinstance(result, dict) or not result.get("name"):
                 # backward compat if string returned
                 if isinstance(result, str) and result:
@@ -763,30 +767,30 @@ async def register_handlers_for_session(session_id: int, client):
                 logger.warning(f"Catcher refused cleaned name: {clean!r}")
                 return
 
-            # Quality filter ONLY for marketplace source
-            if source == "market":
-                import json
-                st = await db.get_session_settings(session_id)
-                try:
-                    quals = json.loads(st.get("catcher_qualities") or "{}")
-                except Exception:
-                    quals = {}
-                default_qs = [
-                    "Divine", "Mystical", "Legendary", "Rare",
-                    "Common", "Uncommon", "Cataphract", "SUPREME",
-                ]
-                for q in default_qs:
-                    if q not in quals:
-                        quals[q] = 1
-                if not quality:
-                    logger.info("Catcher: market result without quality → skip")
-                    return
+            # Quality filter — the same rules for ربات اول (market) and ربات دوم
+            import json
+            st = await db.get_session_settings(session_id)
+            try:
+                quals = json.loads(st.get("catcher_qualities") or "{}")
+            except Exception:
+                quals = {}
+            default_qs = [
+                "Divine", "Mystical", "Legendary", "Rare",
+                "Common", "Uncommon", "Cataphract", "SUPREME",
+            ]
+            for q in default_qs:
+                if q not in quals:
+                    quals[q] = 1
+            if quality:
                 if not quals.get(quality):
-                    logger.info(f"Catcher: quality {quality} disabled → skip")
+                    logger.info(f"Catcher: quality {quality} disabled → skip (source={source})")
                     return
-            # fallback: always catch
+            elif source == "market":
+                logger.info("Catcher: market result without quality → skip")
+                return
+            # ربات دوم without quality → catch (same as before)
 
-            # VIP (active subscription) → 4s pause, otherwise 6s
+            # VIP (active subscription) → 4s pause, otherwise 6s — same for both bots
             import asyncio
             is_vip = False
             try:

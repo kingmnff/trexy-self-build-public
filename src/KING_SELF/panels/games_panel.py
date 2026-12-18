@@ -150,6 +150,8 @@ async def show_game_info(callback: CallbackQuery, game_id: str):
             delay_line = "⭐ مکث کچ: <b>۴ ثانیه</b> (اشتراک VIP فعال)"
         else:
             delay_line = "⏱ مکث کچ: <b>۶ ثانیه</b>\nچون اشتراک VIP نداری با ۶ ثانیه مکث کچ می‌شود."
+        second_raw = st.get("catcher_second_bot")
+        second_on = bool(int(second_raw)) if second_raw is not None else True
         text = (
             f"<b>{info['title']}</b>\n"
             f"━━━━━━━━━━━━━━━━━━━━\n"
@@ -157,6 +159,7 @@ async def show_game_info(callback: CallbackQuery, game_id: str):
             f"فعال‌سازی: <code>.کچر اینجا</code>\n"
             f"حذف تکی: <code>.حذف کچر اینجا</code>\n"
             f"حالت: <b>رویدادمحور</b>\n"
+            f"ربات دوم: <b>{'🟢 فعال' if second_on else '🔴 غیرفعال'}</b>\n"
             f"{delay_line}\n\n"
             "گپ‌ها با خاموش کردن پاک نمی‌شوند.\n\n"
         )
@@ -191,6 +194,13 @@ async def show_game_info(callback: CallbackQuery, game_id: str):
         builder.row(
             InlineKeyboardButton(text="📂 گروه بازی", callback_data="games:catcher_groups"),
             InlineKeyboardButton(text="💎 کیفیت کاراکتر", callback_data="games:catcher_quality"),
+        )
+        builder.row(
+            InlineKeyboardButton(
+                text=("🤖 ربات دوم: 🟢 فعال" if second_on else "🤖 ربات دوم: 🔴 غیرفعال"),
+                callback_data="games:catcher_second_toggle",
+                style="success" if second_on else "danger",
+            )
         )
     elif game_id != "catcher":
         builder.row(
@@ -644,6 +654,20 @@ async def handle_games(callback: CallbackQuery):
         await callback.answer()
         return
 
+    if data == "games:catcher_second_toggle":
+        session = await db.get_user_session(user_id)
+        if not session:
+            await callback.answer("اکانت متصل نیست", show_alert=True)
+            return
+        st = await db.get_session_settings(session["id"])
+        raw = st.get("catcher_second_bot")
+        cur = bool(int(raw)) if raw is not None else True
+        new_val = 0 if cur else 1
+        await db.update_session_settings(session["id"], catcher_second_bot=new_val)
+        await callback.answer("ربات دوم فعال شد 🤖" if new_val else "ربات دوم غیرفعال شد")
+        await show_game_info(callback, "catcher")
+        return
+
     if data == "games:catcher_quality" or data.startswith("games:cq:"):
         session = await db.get_user_session(user_id)
         if not session:
@@ -677,8 +701,8 @@ async def handle_games(callback: CallbackQuery):
             "━━━━━━━━━━━━━━━━━━━━",
             f"روشن: <b>{on_n}/{len(CATCHER_QUALITIES)}</b>",
             "",
-            "فقط کیفیت‌های روشن از مارکت‌پلیس کچ می‌شوند.",
-            "ربات سوم بدون فیلتر کیفیت کچ می‌کند.",
+            "فقط کیفیت‌های روشن کچ می‌شوند — چه از ربات اول چه از ربات دوم.",
+            "ربات دوم را با دکمهٔ «ربات دوم» می‌توانی روشن یا خاموش کنی.",
         ])
         builder = InlineKeyboardBuilder()
         row = []

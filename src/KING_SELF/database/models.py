@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS session_settings (
     chico_spouse_enabled INTEGER DEFAULT 0,
     chico_love_last TEXT DEFAULT '{}',
     catcher_qualities TEXT DEFAULT '{"Divine":1,"Mystical":1,"Legendary":1,"Rare":1,"Common":1,"Uncommon":1,"Cataphract":1,"SUPREME":1}',
+    catcher_second_bot INTEGER DEFAULT 1,
     meowie_pishi_enabled INTEGER DEFAULT 0,
     meowie_pishi_last TEXT DEFAULT '{}',
     meowie_fish_enabled INTEGER DEFAULT 0,

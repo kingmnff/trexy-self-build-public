@@ -52,6 +52,7 @@ class Database:
             ("chico_spouse_enabled", "INTEGER DEFAULT 0"),
             ("chico_love_last", "TEXT DEFAULT '{}'"),
             ("catcher_qualities", "TEXT DEFAULT '{}'"),  # filled with all-on JSON after add if empty
+            ("catcher_second_bot", "INTEGER DEFAULT 1"),
             ("meowie_pishi_enabled", "INTEGER DEFAULT 0"),
             ("meowie_pishi_last", "TEXT DEFAULT '{}'"),
             ("meowie_fish_enabled", "INTEGER DEFAULT 0"),
