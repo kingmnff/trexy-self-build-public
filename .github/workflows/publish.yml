@@ -21,22 +21,29 @@ jobs:
       - name: Syntax check
         run: python -m compileall -q src/KING_SELF && echo "compile OK"
 
-      - name: Shrink animated icons
+      - name: Build small animated icons
         run: |
           set -e
-          command -v ffmpeg >/dev/null || sudo apt-get install -y -q ffmpeg || true
-          mkdir -p /tmp/gifsrc
-          unzip -q -o assets/TREXY_All_Animated_Icons.zip -d /tmp/gifsrc
-          for pair in emoji_02:gif_02 emoji_03:gif_03 emoji_04:gif_04 emoji_05:gif_05 emoji_06:gif_06; do
-            in_name=${pair%%:*}
-            out_name=${pair##*:}
-            src=$(find /tmp/gifsrc -name "${in_name}_512.gif" | head -n 1)
+          command -v ffmpeg >/dev/null || sudo apt-get install -y -q ffmpeg
+          rm -rf /tmp/gifsrc && mkdir -p /tmp/gifsrc/old /tmp/gifsrc/new
+          unzip -q -o assets/icons_old.txt -d /tmp/gifsrc/old
+          unzip -q -o assets/newpack.txt -d /tmp/gifsrc/new
+          conv() {
+            src=$(find "$1" -name "$2" | head -n 1)
             test -n "$src"
             ffmpeg -y -v error -i "$src" \
-              -vf "fps=15,scale=96:96:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" \
-              -loop 0 "src/KING_SELF/webapp/${out_name}.gif"
-          done
-          ls -la src/KING_SELF/webapp/gif_*.gif
+              -vf "setpts=2.0*PTS,fps=15,scale=96:96:flags=lanczos,format=rgba,split[a][b];[a]palettegen=max_colors=64:reserve_transparent=1[p];[b][p]paletteuse=alpha_threshold=128:dither=none" \
+              -loop 0 "src/KING_SELF/webapp/$3"
+          }
+          conv /tmp/gifsrc/old emoji_02_512.gif gif_02.gif
+          conv /tmp/gifsrc/old emoji_03_512.gif gif_03.gif
+          conv /tmp/gifsrc/old emoji_04_512.gif gif_04.gif
+          conv /tmp/gifsrc/old emoji_05_512.gif gif_05.gif
+          conv /tmp/gifsrc/old emoji_06_512.gif gif_06.gif
+          conv /tmp/gifsrc/new AgADLyAAAjgkiVE.gif gif_tr.gif
+          conv /tmp/gifsrc/new AgADrR8AAp0HsVE.gif gif_frog.gif
+          conv /tmp/gifsrc/new AgADcSIAAiOUiVE.gif gif_doll.gif
+          ls -la src/KING_SELF/webapp/*.gif
 
       - name: Package and publish
         env:
@@ -46,11 +53,11 @@ jobs:
           gh release delete build-latest --yes --cleanup-tag || true
           if [ -d src/KING_SELF ]; then
             cd src
-            zip -qr ../TREXY_SELF_v1.0.16.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
+            zip -qr ../TREXY_SELF_v1.0.17.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
             cd ..
-            unzip -l TREXY_SELF_v1.0.16.zip | tail -3
-            gh release create build-latest TREXY_SELF_v1.0.16.zip \
-              --title "TREXY SELF v1.0.16" \
+            unzip -l TREXY_SELF_v1.0.17.zip | tail -3
+            gh release create build-latest TREXY_SELF_v1.0.17.zip \
+              --title "TREXY SELF v1.0.17" \
               --notes "نسخهٔ جدید" \
               --latest
           fi

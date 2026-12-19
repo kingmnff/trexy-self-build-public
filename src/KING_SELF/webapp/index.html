@@ -218,7 +218,7 @@
     border-color:transparent;box-shadow:0 4px 12px var(--g1)}
 
   /* ---------- ghost watermark illustration in game cards ---------- */
-  .ghost{position:absolute;top:50%;left:-6px;width:180px;height:180px;object-fit:contain;
+  img.ghost{position:absolute;top:50%;left:-6px;width:180px;height:180px;object-fit:contain;
     transform:translateY(-50%);opacity:.07;pointer-events:none;filter:blur(.4px);z-index:0}
 
   /* ---------- wallet ---------- */
@@ -304,7 +304,7 @@
     box-shadow:0 16px 36px rgba(0,0,0,.4)}
   .ghero::after{content:"";position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(150px 100px at 15% 10%, var(--g1), transparent 70%)}
-  .ghero .ghost{left:auto;right:-10px;width:150px;height:150px;opacity:.09}
+  .ghero img.ghost{left:auto;right:-10px;width:150px;height:150px;opacity:.09}
 
   .statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px;position:relative}
   .statbox{padding:12px;border-radius:18px;border:1px solid var(--line);
@@ -398,6 +398,26 @@
   .spin{width:24px;height:24px;margin:34px auto;border-radius:50%;
     border:2px solid rgba(255,255,255,.12);border-top-color:var(--a1);
     animation:spin .8s linear infinite}
+
+  /* ---------- animated GIF icons: no CSS motion, bigger display, no box behind them ---------- */
+  img[src$=".gif"]{animation:none!important;filter:none!important}
+  img.ghost{display:none!important}
+  .illust:has(> img[src$=".gif"]){width:auto;height:auto;flex:0 0 auto;background:none;border:0;box-shadow:none;padding:0}
+  .ib:has(> img[src$=".gif"]){width:62px;height:62px;flex-basis:62px;filter:none}
+  .ib:has(> img[src$=".gif"])::before{display:none}
+  .ib:has(> img[src$=".gif"]) img{width:58px;height:58px}
+  .ib.sm:has(> img[src$=".gif"]){width:50px;height:50px;flex-basis:50px}
+  .ib.sm:has(> img[src$=".gif"]) img{width:44px;height:44px}
+  .ib.big:has(> img[src$=".gif"]){width:78px;height:78px;flex-basis:78px}
+  .ib.big:has(> img[src$=".gif"]) img{width:72px;height:72px}
+  .illust img[src$=".gif"]{width:58px;height:58px}
+  .nb img[src$=".gif"]{width:34px;height:34px}
+  .plan .pico img[src$=".gif"]{width:34px;height:34px}
+  .linkrow .ib:has(> img[src$=".gif"]){width:54px;height:54px;flex-basis:54px}
+  .linkrow .ib:has(> img[src$=".gif"]) img{width:48px;height:48px}
+  .gate{display:grid;justify-items:center;align-content:center;gap:14px;text-align:center;padding:6vh 8px 40px;min-height:64vh}
+  .gate .btn{width:100%;max-width:300px;flex:none}
+  .gmsg{color:var(--muted);font-size:12.5px;line-height:1.9;max-width:320px}
 
   @media (prefers-reduced-motion: reduce){
     .ib img,.ib.wob img,.tb,.illust img,.iconbtn img,.dia img,
@@ -563,7 +583,7 @@ const state = {
 window.addEventListener('error', function(ev){
   const im = ev.target;
   if (!im || im.tagName !== 'IMG' || im.dataset.fb) return;
-  if (!/\/static\/gif_\d+\.gif$/.test(im.getAttribute('src') || '')) return;
+  if (!/\/static\/gif_[a-z0-9]+\.gif$/.test(im.getAttribute('src') || '')) return;
   im.dataset.fb = '1';
   if (im.classList.contains('vchk')) { im.style.display = 'none'; return; }
   if (im.parentNode && im.parentNode.classList.contains('pico')) { im.src = '/static/fi_crown.svg'; return; }
@@ -680,7 +700,7 @@ async function api(path, body){
 
 /* ------------------------------------------------------------------ content */
 const FEATURE_META = {
-  self_enabled:           {t:'سلف خودکار',   d:'پاسخ و فعالیت خودکار اکانت',      i:'fi_trex'},
+  self_enabled:           {t:'سلف خودکار',   d:'پاسخ و فعالیت خودکار اکانت',      i:'gif_tr.gif'},
   always_online:          {t:'همیشه آنلاین',  d:'آنلاین ماندن ۲۴ ساعته',           i:'fi_online'},
   fake_activity:          {t:'فعالیت نمایشی', d:'تایپ جعلی برای نشان‌دادن فعالیت', i:'fi_dizzy'},
   clock_enabled:          {t:'ساعت پروفایل',  d:'ساعت زنده روی اسم یا بیو',         i:'fi_clock'},
@@ -730,7 +750,7 @@ const GROUPS = [
 ];
 
 const GAMES = {
-  trex:    {t:'بازی تیرکسی',  m:'fi_trex',  d:'غرش و بازی تیرکس در گروه‌ها',
+  trex:    {t:'بازی تیرکسی',  m:'gif_tr.gif',  d:'غرش و بازی تیرکس در گروه‌ها',
             features:[], info:['roar_text'],
             hint:'با فرمان «غرش» در چت‌های وصل‌شده بازی می‌کند.'},
   meowie:  {t:'بازی میویی',   m:'gif_03.gif',   d:'روشن و خاموش کردن قابلیت‌های میویی برای هر گروه',
@@ -818,7 +838,7 @@ function linksBlock(){
   return '' +
     '<div class="sect"><h4>ارتباط با ما</h4><span></span></div>' +
     '<button class="linkrow" onclick="openTg(\'' + CREATOR.url + '\')">' +
-      ib('fi_creator') +
+      ib('gif_frog.gif') +
       '<span class="lt"><b>سازنده</b><span>@' + CREATOR.name + '</span></span>' +
     '</button>' +
     '<button class="linkrow" onclick="openTg(\'' + CHANNEL.url + '\')">' +
@@ -904,7 +924,7 @@ function renderHome(){
       '<div class="plan ' + (vip ? 'vip' : '') + '">' +
         '<span class="pico"><img src="' + (vip ? '/static/gif_05.gif' : S('fi_user')) + '" alt=""></span>' +
         '<b>' + (vip ? 'کاربر پرمیوم' : 'کاربر عادی') + '</b>' +
-        '<i>' + (vip ? esc(sub) + ' اعتبار' : 'اشتراک فعال نیست') + '</i>' +
+        '<i>' + (vip ? '<img class="vskull" src="' + S('fi_skull') + '" alt="">' + esc(sub) + ' اعتبار' : 'اشتراک فعال نیست') + '</i>' +
       '</div>' +
       '<div class="liquid">' +
         liquidRing(pct) +
@@ -935,7 +955,7 @@ function renderHome(){
         '<span class="vwrap"><img class="vchk" src="/static/gif_04.gif" alt=""></span><span class="tag">#' + esc(faNum(se.id)) + '</span>' +
       '</div>' +
       '<div class="row">' +
-        '<div class="rl">' + ib('fi_trex') +
+        '<div class="rl">' + ib('gif_tr.gif') +
           '<div><div class="rt">سلف خودکار</div>' +
           '<div class="rd">' + (se.self_enabled ? 'روشن' : 'خاموش') + '</div></div></div>' +
         '<button class="sw ' + (se.self_enabled ? 'on' : '') + '" ' +
@@ -1125,6 +1145,8 @@ function renderAccount(){
       '<div class="row"><div class="rl"><div class="rt">' + esc(r[0]) + '</div></div>' +
       '<div class="rv">' + esc(r[1]) + '</div></div>'
     )).join('') + '</div>' +
+    '<div class="card"><button class="btn ghost" onclick="disconnectApp()">' +
+      '<img src="/static/gif_doll.gif" alt="">قطع اتصال</button></div>' +
     '<div class="card"><button class="btn" onclick="openTheme()">' +
       '<img src="' + S('fi_palette') + '" alt="">رنگ ربات</button></div>' +
     linksBlock();
@@ -1200,7 +1222,7 @@ async function load(quiet){
       const why = REASONS[r.reason] || 'باید از داخل تلگرام باز شود.';
       const dbg = 'initData: ' + initData.length + ' chars · user: ' + (initUser.id || 0) +
         ' · ' + (r.reason || r.error || 'unknown');
-      $('view').innerHTML = '<div class="card"><div class="empty">' + ib('fi_lock', 'big') +
+      $('view').innerHTML = '<div class="card"><div class="empty">' + ib('gif_doll.gif', 'big') +
         esc(why) + tgLoginBlock() + '<div class="dbg">' + esc(dbg) + '</div></div></div>';
       return;
     }
@@ -1308,6 +1330,10 @@ function openTheme(){
   $('sheet').classList.add('show');
 }
 
+function disconnectApp(){
+  toast('قطع واقعی اکانت هنوز به سرور وصل نیست');
+}
+
 function chooseTheme(k){
   applyTheme(k);
   closeSheet();
@@ -1319,7 +1345,7 @@ function chooseTheme(k){
 setTimeout(() => {
   if (!initData){
     hideSplash();
-    $('view').innerHTML = tgLoginBlock() + '<div class="card"><div class="empty">' + ib('fi_phone', 'big') +
+    $('view').innerHTML = '<div class="gate">' + ib('gif_doll.gif', 'big') + tgLoginBlock() + '<div class="gmsg">' +
       'این صفحه باید از داخل تلگرام و از دکمهٔ مینی‌اپ بات باز شود.</div></div>';
   } else {
     load();
