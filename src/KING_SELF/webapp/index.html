@@ -6,6 +6,7 @@
 <title>TREXY SELF · MINI APP</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
+  @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
   :root{
     --a1:#ff6b81; --a2:#ff2d55;
     --bg1:#0a0509; --bg2:#1a0508;
@@ -22,9 +23,9 @@
   body{
     background:linear-gradient(180deg,var(--bg1),var(--bg2));
     color:var(--ink);
-    font-family:-apple-system,"SF Arabic",system-ui,"Segoe UI",Roboto,sans-serif;
-    font-size:15px; line-height:1.65;
-    padding:0 0 calc(112px + env(safe-area-inset-bottom));
+    font-family:"Vazirmatn",-apple-system,"SF Arabic",system-ui,"Segoe UI",Roboto,sans-serif;
+    font-size:15px; line-height:1.7;
+    padding:0 0 calc(118px + env(safe-area-inset-bottom));
     overflow-x:hidden; overflow-y:auto;
     -webkit-overflow-scrolling:touch;
     overscroll-behavior-y:contain;
@@ -45,15 +46,13 @@
   @keyframes popIn{from{opacity:.35;transform:scale(.96)}to{opacity:1;transform:none}}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
   @keyframes wob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
-  @keyframes pulseGlow{0%,100%{opacity:.75}50%{opacity:1}}
+  @keyframes pulseGlow{0%,100%{opacity:.7}50%{opacity:1}}
   @keyframes shimmer{0%{background-position:-140% 0}100%{background-position:240% 0}}
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes waveMove{from{transform:translateX(0)}to{transform:translateX(-180px)}}
   @keyframes eyeBlink{0%,92%,100%{opacity:1}95%{opacity:.25}}
   @keyframes barRun{from{transform:translateX(-100%)}to{transform:translateX(220%)}}
   @keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
-  @keyframes navPop{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-5px) scale(1.16)}
-    100%{transform:translateY(-3px) scale(1.1)}}
 
   /* ---------- icons (Fluent Emoji 3D set, MIT) ---------- */
   .ib{position:relative;width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;
@@ -66,9 +65,10 @@
   .ib.wob img{animation:wob 5.2s ease-in-out infinite}
   .ib.sm{width:38px;height:38px;flex:0 0 38px}
   .ib.sm img{width:32px;height:32px}
-  .ib.big{width:66px;height:66px;flex:0 0 66px;margin:0 auto 10px}
-  .ib.big img{width:58px;height:58px}
-  .ib:active img{transform:scale(.9)}
+  .ib.big{width:70px;height:70px;flex:0 0 70px}
+  .ib.big img{width:60px;height:60px}
+  .ib.mid{width:58px;height:58px;flex:0 0 58px}
+  .ib.mid img{width:48px;height:48px}
   .row:nth-child(2n) .ib img{animation-delay:.55s}
   .row:nth-child(3n) .ib img{animation-delay:1.1s}
   .row:nth-child(4n) .ib img{animation-delay:1.7s}
@@ -113,7 +113,7 @@
 
   /* ---------- top bar ---------- */
   .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
-  .brand{font-size:20px;font-weight:900;letter-spacing:.04em;
+  .brand{font-size:20px;font-weight:900;letter-spacing:.02em;
     background:linear-gradient(120deg,#fff,var(--a1) 70%,var(--a2));
     -webkit-background-clip:text;background-clip:text;color:transparent}
   .iconbtn{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1px solid var(--line);
@@ -176,22 +176,79 @@
   .lmeta h5{margin:0;font-size:13.5px;font-weight:800}
   .lmeta p{margin:4px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
 
-  /* ---------- quick actions ---------- */
-  .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-  .q{display:grid;justify-items:center;gap:6px;padding:12px 4px;border-radius:22px;
-    border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink);
-    font-family:inherit;font-size:11px;font-weight:700;
-    transition:transform .15s ease, background .2s ease}
-  .q:active{transform:scale(.95);background:var(--card2)}
-  .q .ib{width:46px;height:46px;flex:none}
-  .q .ib img{width:38px;height:38px}
-  .q:nth-child(2) .ib img{animation-delay:.5s}
-  .q:nth-child(3) .ib img{animation-delay:1s}
-
   /* ---------- sections ---------- */
   .sect{display:flex;align-items:center;justify-content:space-between;margin:18px 4px 10px}
-  .sect h4{margin:0;font-size:13px;font-weight:800;letter-spacing:.02em}
+  .sect h4{margin:0;font-size:13.5px;font-weight:800;letter-spacing:.01em}
   .sect span{font-size:11px;color:var(--muted)}
+
+  /* ---------- accordion cards (features / games) ---------- */
+  .acc{position:relative;border-radius:24px;border:1px solid var(--line);overflow:hidden;
+    background:linear-gradient(150deg,var(--card2),var(--card));
+    box-shadow:0 14px 34px rgba(0,0,0,.4);margin-bottom:14px;
+    animation:popIn .3s ease}
+  .acchead{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:16px 14px;
+    border:0;background:none;color:var(--ink);font-family:inherit;text-align:right;cursor:pointer;
+    overflow:hidden;z-index:1}
+  .acchead::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(140px 90px at 12% 15%, var(--g1), transparent 70%)}
+  .illust{position:relative;width:62px;height:62px;flex:0 0 62px;border-radius:20px;display:grid;
+    place-items:center;z-index:1;
+    background:radial-gradient(circle at 50% 28%, rgba(255,255,255,.14), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 12px 24px rgba(0,0,0,.45)}
+  .illust img{width:46px;height:46px;object-fit:contain;display:block;
+    filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));animation:bob 3.8s ease-in-out infinite}
+  .acctxt{position:relative;flex:1;min-width:0;z-index:1}
+  .acctxt b{display:block;font-size:16px;font-weight:800;line-height:1.5}
+  .acctxt i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);line-height:1.7;
+    margin-top:2px}
+  .chev{position:relative;width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;
+    place-items:center;z-index:1;color:var(--muted);font-size:15px;
+    border:1px solid var(--line);background:rgba(255,255,255,.05);
+    transition:transform .28s cubic-bezier(.2,.9,.25,1), color .2s ease, background .2s ease}
+  .acc.open .chev{transform:rotate(-90deg);color:#fff;background:linear-gradient(135deg,var(--a1),var(--a2));
+    border-color:transparent;box-shadow:0 6px 16px var(--g1)}
+  .accbody{display:none;padding:0 10px 10px;position:relative;z-index:1}
+  .acc.open .accbody{display:block;animation:fadeUp .26s ease}
+  .badge{position:relative;z-index:1;font-size:10.5px;font-weight:700;padding:4px 9px;
+    border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+    color:var(--a1);margin-inline-start:6px}
+  .badge.off{color:var(--muted)}
+  .badge.on{color:#0a0a0a;background:linear-gradient(120deg,var(--a1),var(--a2));
+    border-color:transparent;box-shadow:0 4px 12px var(--g1)}
+
+  /* ---------- ghost watermark illustration in game cards ---------- */
+  .ghost{position:absolute;top:50%;left:-6px;width:180px;height:180px;object-fit:contain;
+    transform:translateY(-50%);opacity:.07;pointer-events:none;filter:blur(.4px);z-index:0}
+
+  /* ---------- wallet ---------- */
+  .wallet{position:relative;overflow:hidden;border-radius:24px;padding:16px;
+    border:1px solid var(--line);margin-bottom:12px;
+    background:linear-gradient(140deg, rgba(255,255,255,.10), rgba(255,255,255,.03));
+    box-shadow:0 16px 36px rgba(0,0,0,.4)}
+  .wallet::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(160px 100px at 90% 0%, var(--g1), transparent 70%)}
+  .whead{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
+  .whead h5{margin:0;font-size:13px;font-weight:800;color:var(--muted)}
+  .wbal{display:flex;align-items:center;gap:10px;margin-top:10px;position:relative}
+  .wbal img{width:38px;height:38px;object-fit:contain;animation:bob 3s ease-in-out infinite;
+    filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+  .wbal b{font-size:28px;font-weight:900;letter-spacing:.01em;
+    background:linear-gradient(120deg,#fff,var(--a1));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .wbal span{font-size:12px;color:var(--muted)}
+  .wsub{position:relative;margin:8px 0 0;font-size:12px;color:var(--muted)}
+  .wbtns{position:relative;display:flex;gap:10px;margin-top:14px}
+  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 14px;border-radius:16px;border:1px solid var(--line);cursor:pointer;
+    font-family:inherit;font-size:13px;font-weight:800;color:#fff;
+    background:linear-gradient(120deg,var(--a1),var(--a2));
+    box-shadow:0 10px 24px var(--g1);
+    transition:transform .14s ease, box-shadow .2s ease;text-decoration:none}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:var(--card2);color:var(--ink);box-shadow:none}
+  .btn img{width:20px;height:20px;object-fit:contain}
+  .btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 
   /* ---------- cards ---------- */
   .card{position:relative;border-radius:22px;padding:14px;
@@ -216,29 +273,17 @@
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
   /* ---------- switch ---------- */
-  .sw{position:relative;width:50px;height:29px;flex:0 0 50px;border-radius:99px;cursor:pointer;
+  .sw{position:relative;width:52px;height:30px;flex:0 0 52px;border-radius:99px;cursor:pointer;
     border:1px solid var(--line);background:rgba(255,255,255,.07);padding:0;
     transition:background .25s ease, border-color .25s ease, box-shadow .25s ease}
-  .sw i{position:absolute;top:3px;right:3px;width:21px;height:21px;border-radius:50%;
+  .sw i{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;
     background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.35);
     transition:transform .28s cubic-bezier(.2,.9,.25,1), width .2s ease}
   .sw.on{background:linear-gradient(120deg,var(--a1),var(--a2));border-color:transparent;
     box-shadow:0 6px 18px var(--g1)}
-  .sw.on i{transform:translateX(-21px)}
-  .sw:active i{width:26px}
+  .sw.on i{transform:translateX(-22px)}
+  .sw:active i{width:27px}
   .sw.busy{opacity:.6;pointer-events:none}
-
-  /* ---------- buttons ---------- */
-  .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
-    padding:12px 14px;border-radius:16px;border:1px solid var(--line);cursor:pointer;
-    font-family:inherit;font-size:13px;font-weight:800;color:#fff;
-    background:linear-gradient(120deg,var(--a1),var(--a2));
-    box-shadow:0 10px 24px var(--g1);
-    transition:transform .14s ease, box-shadow .2s ease;text-decoration:none}
-  .btn:active{transform:scale(.97)}
-  .btn.ghost{background:var(--card2);color:var(--ink);box-shadow:none}
-  .btn img{width:20px;height:20px;object-fit:contain}
-  .btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 
   /* ---------- back bar ---------- */
   .back{display:flex;align-items:center;gap:10px;margin:0 2px 12px}
@@ -247,8 +292,22 @@
     transition:transform .15s ease, background .2s ease}
   .back button:active{transform:scale(.92);background:var(--card2)}
   .back button img{width:24px;height:24px;object-fit:contain}
-  .back h4{margin:0;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .back h4{margin:0;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
   .back h4 img{width:26px;height:26px;object-fit:contain;animation:bob 3.4s ease-in-out infinite}
+
+  /* ---------- game hero (inside game page) ---------- */
+  .ghero{position:relative;overflow:hidden;border-radius:24px;padding:18px;margin-bottom:14px;
+    border:1px solid var(--line);background:linear-gradient(150deg,var(--card2),var(--card));
+    box-shadow:0 16px 36px rgba(0,0,0,.4)}
+  .ghero::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(150px 100px at 15% 10%, var(--g1), transparent 70%)}
+  .ghero .ghost{left:auto;right:-10px;width:150px;height:150px;opacity:.09}
+
+  .statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px;position:relative}
+  .statbox{padding:12px;border-radius:18px;border:1px solid var(--line);
+    background:rgba(255,255,255,.045)}
+  .statbox b{display:block;font-size:20px;font-weight:900}
+  .statbox i{font-style:normal;font-size:11px;color:var(--muted)}
 
   /* ---------- session chips ---------- */
   .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;
@@ -259,35 +318,6 @@
     cursor:pointer;transition:all .2s ease}
   .chip.on{color:#fff;background:linear-gradient(120deg,var(--a1),var(--a2));
     border-color:transparent;box-shadow:0 6px 18px var(--g1)}
-
-  /* ---------- game tiles ---------- */
-  .games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .gtile{position:relative;display:grid;justify-items:center;gap:7px;padding:18px 10px 16px;
-    border-radius:24px;border:1px solid var(--line);cursor:pointer;color:var(--ink);
-    background:linear-gradient(150deg,var(--card2),var(--card));font-family:inherit;
-    text-align:center;overflow:hidden;
-    transition:transform .15s ease, background .25s ease}
-  .gtile::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.6;
-    background:radial-gradient(130px 80px at 50% 12%,var(--g1),transparent 70%)}
-  .gtile:active{transform:scale(.96)}
-  .gtile .gwrap{position:relative;width:68px;height:68px;border-radius:22px;display:grid;
-    place-items:center;z-index:1;
-    background:radial-gradient(circle at 50% 30%, rgba(255,255,255,.10), rgba(255,255,255,.02));
-    border:1px solid rgba(255,255,255,.10);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 12px 26px rgba(0,0,0,.45)}
-  .gtile .gwrap img{width:46px;height:46px;object-fit:contain;display:block;position:relative;z-index:1;
-    filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));
-    animation:bob 3.4s ease-in-out infinite;will-change:transform}
-  .gtile:nth-child(2) .gwrap img{animation-delay:.5s}
-  .gtile:nth-child(3) .gwrap img{animation-delay:1s}
-  .gtile:nth-child(4) .gwrap img{animation-delay:1.5s}
-  .gtile:nth-child(5) .gwrap img{animation-delay:2s}
-  .gtile .gt{font-size:13.5px;font-weight:800;position:relative;z-index:1}
-  .gtile .gs{font-size:10.5px;color:var(--muted);position:relative;z-index:1}
-  .gtile.off{opacity:.66}
-  .gdot{position:absolute;top:11px;left:11px;width:9px;height:9px;border-radius:50%;z-index:2;
-    background:var(--a1);box-shadow:0 0 10px var(--a1);animation:pulseGlow 2.6s ease-in-out infinite}
-  .gtile.off .gdot{background:var(--muted);box-shadow:none;animation:none}
 
   /* ---------- links ---------- */
   .linkrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:20px;
@@ -307,23 +337,26 @@
     padding:8px 14px calc(10px + env(safe-area-inset-bottom));
     background:linear-gradient(180deg,transparent,rgba(0,0,0,.55) 42%);pointer-events:none}
   .navin{pointer-events:auto;max-width:520px;margin:0 auto;display:grid;
-    grid-template-columns:repeat(4,1fr);gap:4px;padding:7px;border-radius:26px;
-    border:1px solid var(--line);background:rgba(14,10,14,.85);backdrop-filter:blur(20px);
+    grid-template-columns:repeat(4,1fr);gap:4px;padding:7px 7px 8px;border-radius:28px;
+    border:1px solid var(--line);background:rgba(14,10,14,.88);backdrop-filter:blur(20px);
     box-shadow:0 18px 40px rgba(0,0,0,.5)}
-  .nb{display:grid;justify-items:center;gap:4px;padding:7px 2px 6px;border:0;background:none;
+  .nb{display:grid;justify-items:center;gap:3px;padding:7px 2px 6px;border:0;background:none;
     color:var(--muted);font-family:inherit;font-size:10.5px;font-weight:700;cursor:pointer;
-    border-radius:18px;transition:color .25s ease, background .25s ease, transform .18s ease}
-  .nb img{width:27px;height:27px;object-fit:contain;
-    filter:drop-shadow(0 3px 6px rgba(0,0,0,.45)) saturate(.55) brightness(.88);
-    opacity:.66;will-change:transform;
-    transition:opacity .25s ease, transform .3s cubic-bezier(.2,.9,.25,1), filter .25s ease}
+    border-radius:20px;transition:color .25s ease, background .25s ease, transform .18s ease}
+  .nb .nw{position:relative;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;
+    transition:transform .3s cubic-bezier(.2,.9,.25,1), background .3s ease, box-shadow .3s ease}
+  .nb img{width:24px;height:24px;object-fit:contain;
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.45)) saturate(.5) brightness(.85);
+    opacity:.62;transition:opacity .25s ease, filter .25s ease, transform .25s ease}
   .nb:active{transform:scale(.93)}
-  .nb.on{color:var(--ink);background:rgba(255,255,255,.07)}
-  .nb.on img{opacity:1;filter:drop-shadow(0 0 12px var(--a1)) saturate(1.05) brightness(1.04);
-    transform:translateY(-3px) scale(1.1);animation:navPop .38s cubic-bezier(.2,.9,.25,1) forwards}
+  .nb.on{color:var(--ink)}
+  .nb.on .nw{background:linear-gradient(140deg,var(--a1),var(--a2));
+    box-shadow:0 8px 20px var(--g1), inset 0 1px 0 rgba(255,255,255,.5);
+    transform:translateY(-10px) scale(1.1)}
+  .nb.on img{opacity:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4)) saturate(1.05) brightness(1.08)}
 
   /* ---------- toast / sheet ---------- */
-  .toast{position:fixed;left:50%;bottom:124px;transform:translateX(-50%) translateY(16px);
+  .toast{position:fixed;left:50%;bottom:128px;transform:translateX(-50%) translateY(16px);
     z-index:60;padding:11px 18px;border-radius:16px;font-size:12.5px;font-weight:700;color:#fff;
     background:rgba(18,12,18,.96);border:1px solid var(--line);
     box-shadow:0 12px 30px rgba(0,0,0,.5);opacity:0;transition:all .24s ease;
@@ -364,8 +397,8 @@
     animation:spin .8s linear infinite}
 
   @media (prefers-reduced-motion: reduce){
-    .ib img,.ib.wob img,.tb,.nb.on img,.gtile .gwrap img,.iconbtn img,.dia img,
-    .plan .pico img,.back h4 img{animation:none}
+    .ib img,.ib.wob img,.tb,.illust img,.iconbtn img,.dia img,
+    .plan .pico img,.back h4 img,.wbal img{animation:none}
   }
 </style>
 </head>
@@ -438,13 +471,13 @@
 <nav class="nav">
   <div class="navin">
     <button class="nb on" data-tab="home" onclick="setTab('home')">
-      <img src="/static/fi_house.svg" alt="">خانه</button>
+      <span class="nw"><img src="/static/fi_house.svg" alt=""></span>خانه</button>
     <button class="nb" data-tab="features" onclick="setTab('features')">
-      <img src="/static/fi_sparkles.svg" alt="">قابلیت‌ها</button>
+      <span class="nw"><img src="/static/fi_sparkles.svg" alt=""></span>قابلیت‌ها</button>
     <button class="nb" data-tab="games" onclick="setTab('games')">
-      <img src="/static/fi_video_game.svg" alt="">بازی‌ها</button>
+      <span class="nw"><img src="/static/fi_video_game.svg" alt=""></span>بازی‌ها</button>
     <button class="nb" data-tab="account" onclick="setTab('account')">
-      <img src="/static/fi_user.svg" alt="">حساب</button>
+      <span class="nw"><img src="/static/fi_user.svg" alt=""></span>حساب</button>
   </div>
 </nav>
 
@@ -489,9 +522,8 @@ const S = (n) => '/static/' + n + '.svg';
 function ib(name, cls){
   return '<span class="ib ' + (cls || '') + '"><img src="' + S(name) + '" alt=""></span>';
 }
-function bi(name, bare){
-  if (bare) return '<img src="' + S(name) + '" alt="">';
-  return '<span class="ib sm"><img src="' + S(name) + '" alt=""></span>';
+function bi(name){
+  return '<img src="' + S(name) + '" alt="">';
 }
 
 /* ------------------------------------------------------------------ themes */
@@ -518,6 +550,7 @@ const state = {
   tab: 'home',
   active: 0,
   game: null,
+  open: { presence: true },
   theme: localStorage.getItem('trexy_theme') || 'ember',
   data: null,
 };
@@ -593,6 +626,10 @@ function buzz(kind){
   } catch (e) {}
 }
 
+function faNum(n){
+  return String(n == null ? '' : n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+}
+
 /* ------------------------------------------------------------------ api */
 let API_BASE = '';
 async function api(path, body){
@@ -663,30 +700,35 @@ const INFO_LABELS = {
   chico_love_text: 'متن عشق',
 };
 
-const FEATURE_TABS = [
-  {title:'حساب و حضور', keys:['self_enabled','always_online','fake_activity','clock_enabled']},
-  {title:'پیام و تعامل', keys:['comment_enabled','dog_food_enabled']},
-  {title:'استایل پیام', keys:['msg_style_bold','msg_style_italic','msg_style_underline',
+/* accordion groups shown in the features tab */
+const GROUPS = [
+  {key:'presence', title:'حساب و حضور', desc:'سلف خودکار، همیشه آنلاین، فعالیت نمایشی و ساعت پروفایل',
+   icon:'fi_trex', keys:['self_enabled','always_online','fake_activity','clock_enabled']},
+  {key:'interact', title:'پیام و تعامل', desc:'کامنت خودکار، غذای سگ، پیام و پاسخ خودکار',
+   icon:'fi_chat', keys:['comment_enabled','dog_food_enabled']},
+  {key:'style',    title:'استایل پیام',  desc:'بولد، ایتالیک، زیرخط، خط‌خورده، اسپویلر و نقل‌قول',
+   icon:'fi_sparkles', keys:['msg_style_bold','msg_style_italic','msg_style_underline',
      'msg_style_strike','msg_style_spoiler','msg_style_quote']},
-  {title:'ذخیرهٔ مدیا', keys:['ttl_save_enabled']},
+  {key:'media',    title:'ذخیرهٔ مدیا',   desc:'نگه‌داشتن مدیای ناپدیدشونده قبل از پاک‌شدن',
+   icon:'fi_save', keys:['ttl_save_enabled']},
 ];
 
 const GAMES = {
-  trex:    {t:'تیرکسی',  m:'fi_trex',  d:'غرش و بازی تیرکس در گروه‌ها',
+  trex:    {t:'بازی تیرکسی',  m:'fi_trex',  d:'غرش و بازی تیرکس در گروه‌ها',
             features:[], info:['roar_text'],
             hint:'با فرمان «غرش» در چت‌های وصل‌شده بازی می‌کند.'},
-  meowie:  {t:'میویی',   m:'fi_cat',   d:'پیشی، ماهی و یخچال',
+  meowie:  {t:'بازی میویی',   m:'fi_cat',   d:'روشن و خاموش کردن قابلیت‌های میویی برای هر گروه',
             features:['meowie_pishi_enabled','meowie_fish_enabled'],
             info:['meow_text'], hint:'با فرمان «میو» اجرا می‌شود.'},
-  piu_piu: {t:'پیو پیو', m:'fi_gun',   d:'شلیک و انتقام',
+  piu_piu: {t:'پیو پیو',      m:'fi_gun',   d:'شلیک و انتقام در گروه‌ها',
             features:['piu_revenge'], info:['piu_text'],
             hint:'با فرمان «پیو پیو» اجرا می‌شود.'},
-  chico:   {t:'چیکو',    m:'fi_chick', d:'پروفیت، کار و درس',
+  chico:   {t:'بازی چیکو',    m:'fi_chick', d:'پروفیت، کار، درس، ماشین و قاچاق',
             features:['chico_love_enabled','chico_spouse_enabled','chico_work_enabled',
                       'chico_lesson_enabled','chico_machine_enabled','chico_smuggle_enabled',
                       'chico_profit_enabled'],
             info:['chico_love_text'], hint:'با فرمان «پروفیت» اجرا می‌شود.'},
-  catcher: {t:'کچر',     m:'fi_hit2',  d:'شکار هدیه‌ها',
+  catcher: {t:'کچر',          m:'fi_hit2',  d:'شکار هدیه‌ها در چت‌های وصل‌شده',
             features:[], info:[], hint:'هدیه‌های چت‌های وصل‌شده را شکار می‌کند.'},
 };
 
@@ -724,7 +766,7 @@ function liquidRing(pct){
         '</g>' +
         '<circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="2"/>' +
       '</svg>' +
-      '<div class="val">' + Math.round(p) + '%</div>' +
+      '<div class="val">' + faNum(Math.round(p)) + '٪</div>' +
       '<div class="rim"></div>' +
     '</div>';
 }
@@ -784,6 +826,32 @@ function featureRow(sid, key, value){
   '</div>';
 }
 
+function walletCard(){
+  const a = state.data.account || {};
+  const sub = a.subscription || '0 روز';
+  const vip = !!(sub && sub !== '0 روز' && sub !== '—');
+  return '' +
+    '<div class="wallet">' +
+      '<div class="whead">' +
+        '<h5>کیف پول</h5>' +
+        '<span class="badge ' + (vip ? 'on' : 'off') + '">' +
+          (vip ? 'اشتراک فعال' : 'بدون اشتراک') + '</span>' +
+      '</div>' +
+      '<div class="wbal">' +
+        '<img src="' + S('fi_gem') + '" alt="">' +
+        '<b>' + esc(faNum(a.diamonds == null ? 0 : a.diamonds)) + '</b>' +
+        '<span>الماس</span>' +
+      '</div>' +
+      '<div class="wsub">اعتبار اشتراک: ' + esc(sub) + '</div>' +
+      '<div class="wbtns">' +
+        '<button class="btn" onclick="buyDiamonds()">' +
+          '<img src="' + S('fi_gem') + '" alt="">خرید الماس</button>' +
+        '<button class="btn ghost" onclick="openTg(\'' + CHANNEL.url + '\')">' +
+          '<img src="' + S('fi_megaphone') + '" alt="">کانال ربات</button>' +
+      '</div>' +
+    '</div>';
+}
+
 function renderHome(){
   const d = state.data;
   const u = d.user, a = d.account;
@@ -807,9 +875,10 @@ function renderHome(){
             esc((nm || 'T').trim().charAt(0))) + '</div>' +
         '<div class="hinfo">' +
           '<div class="hname">' + esc(nm) + '</div>' +
-          '<div class="hsub">' + (u.username ? '@' + esc(u.username) : 'آیدی: ' + esc(u.id)) + '</div>' +
+          '<div class="hsub">' + (u.username ? '@' + esc(u.username) : 'آیدی: ' + esc(faNum(u.id))) + '</div>' +
         '</div>' +
-        '<div class="dia"><img src="' + S('fi_gem') + '" alt="">' + esc(a.diamonds) + '</div>' +
+        '<div class="dia"><img src="' + S('fi_gem') + '" alt="">' +
+          esc(faNum(a.diamonds == null ? 0 : a.diamonds)) + '</div>' +
       '</div>' +
       '<div class="plan ' + (vip ? 'vip' : '') + '">' +
         '<span class="pico"><img src="' + S(vip ? 'fi_crown' : 'fi_user') + '" alt=""></span>' +
@@ -820,19 +889,14 @@ function renderHome(){
         liquidRing(pct) +
         '<div class="lmeta">' +
           '<h5>' + (s ? esc(s.tg_first_name || 'اکانت') : 'قابلیت‌ها') + '</h5>' +
-          '<p>' + (s ? (onCount + ' از ' + keys.length + ' قابلیت روشن است') : 'سشنی وصل نیست') + '</p>' +
+          '<p>' + (s ? (faNum(onCount) + ' از ' + faNum(keys.length) + ' قابلیت روشن است')
+                     : 'سشنی وصل نیست') + '</p>' +
           '<p>' + (anySelf ? 'سلف روشن است' : 'سلف خاموش است') + '</p>' +
         '</div>' +
       '</div>' +
     '</div>' +
-
-    '<div class="quick">' +
-      '<button class="q" onclick="setTab(\'features\')">' + ib('fi_sparkles') + 'قابلیت‌ها</button>' +
-      '<button class="q" onclick="setTab(\'games\')">' + ib('fi_video_game') + 'بازی‌ها</button>' +
-      '<button class="q" onclick="refresh()">' + ib('fi_refresh', 'wob') + 'تازه‌سازی</button>' +
-    '</div>' +
-
-    '<div class="sect"><h4>سشن‌های متصل</h4><span>' + sessions.length + ' اکانت</span></div>';
+    walletCard() +
+    '<div class="sect"><h4>سشن‌های متصل</h4><span>' + faNum(sessions.length) + ' اکانت</span></div>';
 
   if (!sessions.length) {
     html += emptySessions();
@@ -847,7 +911,7 @@ function renderHome(){
           '<div class="sname">' + esc(se.tg_first_name || '—') + '</div>' +
           '<div class="ssub">' + esc(se.phone || se.tg_username || '—') + '</div>' +
         '</div>' +
-        '<span class="tag">#' + se.id + '</span>' +
+        '<span class="tag">#' + esc(faNum(se.id)) + '</span>' +
       '</div>' +
       '<div class="row">' +
         '<div class="rl">' + ib('fi_trex') +
@@ -857,7 +921,7 @@ function renderHome(){
           'onclick="toggleSelf(' + se.id + ',this)"><i></i></button>' +
       '</div>' +
       '<div class="btns">' +
-        '<button class="btn" onclick="pick(' + i + ', true)">مدیریت قابلیت‌ها</button>' +
+        '<button class="btn" onclick="pick(' + i + ', \'features\')">مدیریت قابلیت‌ها</button>' +
         '<button class="btn ghost" onclick="pick(' + i + ', \'games\')">بازی‌ها</button>' +
       '</div>' +
     '</div>'
@@ -865,6 +929,29 @@ function renderHome(){
 
   html += linksBlock();
   return html;
+}
+
+function groupAccordion(s, group, feats){
+  const keys = group.keys.filter(k => k in feats);
+  if (!keys.length) return '';
+  const onCount = keys.filter(k => feats[k]).length;
+  const isOpen = !!state.open[group.key];
+  return '' +
+    '<div class="acc ' + (isOpen ? 'open' : '') + '" id="acc-' + group.key + '">' +
+      '<button class="acchead" onclick="toggleGroup(\'' + group.key + '\')">' +
+        '<span class="illust"><img src="' + S(group.icon) + '" alt=""></span>' +
+        '<span class="acctxt">' +
+          '<b>' + esc(group.title) +
+            '<span class="badge ' + (onCount ? 'on' : 'off') + '">' +
+              faNum(onCount) + ' / ' + faNum(keys.length) + '</span></b>' +
+          '<i>' + esc(group.desc) + '</i>' +
+        '</span>' +
+        '<span class="chev">‹</span>' +
+      '</button>' +
+      '<div class="accbody">' +
+        keys.map(k => featureRow(s.id, k, feats[k])).join('') +
+      '</div>' +
+    '</div>';
 }
 
 function renderFeatures(){
@@ -876,12 +963,10 @@ function renderFeatures(){
     esc(s.tg_first_name || '') + '</span></div>' + sessionChips();
 
   let shown = 0;
-  for (const group of FEATURE_TABS) {
+  for (const group of GROUPS){
     const keys = group.keys.filter(k => k in feats);
-    if (!keys.length) continue;
     shown += keys.length;
-    html += '<div class="sect"><h4>' + esc(group.title) + '</h4><span></span></div>' +
-      '<div class="card">' + keys.map(k => featureRow(s.id, k, feats[k])).join('') + '</div>';
+    html += groupAccordion(s, group, feats);
   }
   if (!shown) html += '<div class="card"><div class="empty">' + ib('fi_sparkles', 'big') +
     'این اکانت هنوز تنظیماتی ندارد.</div></div>';
@@ -902,6 +987,26 @@ function renderFeatures(){
   return html;
 }
 
+function gameCard(key, g, st){
+  const chats = st.chats || 0;
+  return '' +
+    '<button class="acc" style="display:block;width:100%;padding:0;text-align:right;' +
+      'font-family:inherit;color:var(--ink);cursor:pointer" onclick="openGame(\'' + key + '\')">' +
+      '<img class="ghost" src="' + S(g.m) + '" alt="">' +
+      '<div class="acchead" style="pointer-events:none">' +
+        '<span class="illust"><img src="' + S(g.m) + '" alt=""></span>' +
+        '<span class="acctxt">' +
+          '<b>' + esc(g.t) +
+            '<span class="badge ' + (st.enabled ? 'on' : 'off') + '">' +
+              (st.enabled ? 'روشن' : 'خاموش') + '</span></b>' +
+          '<i>' + esc(g.d) + '</i>' +
+          '<i>' + (chats ? (faNum(chats) + ' چت فعال') : 'بدون چت') + '</i>' +
+        '</span>' +
+        '<span class="chev">‹</span>' +
+      '</div>' +
+    '</button>';
+}
+
 function renderGames(){
   const s = currentSession();
   if (!s) return '<div class="sect"><h4>بازی‌ها</h4><span></span></div>' + emptySessions();
@@ -917,24 +1022,32 @@ function renderGames(){
     const rows = (g.features || []).filter(k => k in feats);
 
     let html = '' +
-      '<div class="back"><button onclick="closeGame()">' + bi('fi_back', true) + '</button>' +
+      '<div class="back"><button onclick="closeGame()">' + bi('fi_back') + '</button>' +
         '<h4><img src="' + S(g.m) + '" alt="">' + esc(g.t) + '</h4></div>' +
 
-      '<div class="card">' +
-        '<div class="row">' +
-          '<div class="rl">' + ib(g.m) +
-            '<div><div class="rt">' + esc(g.t) + '</div>' +
-            '<div class="rd">' + esc(g.d) + '</div></div></div>' +
-          '<button class="sw ' + (st.enabled ? 'on' : '') + '" ' +
-            'onclick="toggleGame(' + s.id + ',\'' + key + '\',this)"><i></i></button>' +
+      '<div class="ghero">' +
+        '<img class="ghost" src="' + S(g.m) + '" alt="">' +
+        '<div class="acchead" style="padding:0;pointer-events:none">' +
+          '<span class="illust"><img src="' + S(g.m) + '" alt=""></span>' +
+          '<span class="acctxt">' +
+            '<b>' + esc(g.t) +
+              '<span class="badge ' + (st.enabled ? 'on' : 'off') + '">' +
+                (st.enabled ? 'روشن' : 'خاموش') + '</span></b>' +
+            '<i>' + esc(g.d) + '</i>' +
+          '</span>' +
         '</div>' +
-        '<div class="row"><div class="rl">' + ib('fi_chat', 'sm') +
-          '<div class="rt">چت‌های فعال</div></div>' +
-          '<div class="rv">' + (st.chats ? (st.chats + ' چت') : 'بدون چت') + '</div></div>' +
+        '<div class="statgrid">' +
+          '<div class="statbox"><b>' + faNum(st.chats || 0) + '</b><i>چت فعال</i></div>' +
+          '<div class="statbox"><b>' + faNum(rows.length) + '</b><i>قابلیت این بازی</i></div>' +
+        '</div>' +
+        '<div class="btns">' +
+          '<button class="btn ghost" onclick="toggleGame(' + s.id + ',\'' + key + '\',this)" ' +
+            'data-g="' + key + '">' + (st.enabled ? 'خاموش کردن بازی' : 'روشن کردن بازی') + '</button>' +
+        '</div>' +
       '</div>';
 
     if (rows.length) {
-      html += '<div class="sect"><h4>قابلیت‌های ' + esc(g.t) + '</h4><span>' + rows.length +
+      html += '<div class="sect"><h4>قابلیت‌های ' + esc(g.t) + '</h4><span>' + faNum(rows.length) +
         ' مورد</span></div>' +
         '<div class="card">' + rows.map(k => featureRow(s.id, k, feats[k])).join('') + '</div>';
     }
@@ -950,23 +1063,21 @@ function renderGames(){
         )).join('') + '</div>';
     }
 
-    html += '<div class="card"><div class="empty">' + ib(g.m, 'big') + esc(g.hint || '') + '</div></div>';
+    html += '<div class="card"><div class="empty">' + ib('fi_sparkles', 'big') +
+      esc(g.hint || '') + '</div></div>';
     return html;
   }
 
   let html = '<div class="sect"><h4>بازی‌ها</h4><span>' +
-    esc(s.tg_first_name || '') + '</span></div>' + sessionChips() +
-    '<div class="games">' + Object.keys(GAMES).map(key => {
-      const g = GAMES[key];
-      const st = games[key] || {enabled: true, chats: 0};
-      return '<button class="gtile ' + (st.enabled ? '' : 'off') + '" onclick="openGame(\'' + key + '\')">' +
-        '<span class="gdot"></span>' +
-        '<span class="gwrap"><img src="' + S(g.m) + '" alt=""></span>' +
-        '<span class="gt">' + esc(g.t) + '</span>' +
-        '<span class="gs">' + (st.chats ? (st.chats + ' چت فعال') : 'بدون چت') + '</span>' +
-      '</button>';
-    }).join('') + '</div>' +
-    '<div class="card" style="margin-top:12px"><div class="empty">' + ib('fi_sparkles', 'big') +
+    esc(s.tg_first_name || '') + '</span></div>' + sessionChips();
+
+  for (const key of Object.keys(GAMES)){
+    const g = GAMES[key];
+    const st = games[key] || {enabled: true, chats: 0};
+    html += gameCard(key, g, st);
+  }
+
+  html += '<div class="card"><div class="empty">' + ib('fi_robot', 'big') +
     'روی هر بازی بزن تا تنظیمات خودش باز شود.<br>' +
     'وصل‌کردن چت‌ها از ربات: <b>.پنل</b> → بازی‌ها</div></div>';
   return html;
@@ -980,14 +1091,15 @@ function renderAccount(){
   const rows = [
     ['نام', u.first_name || '—'],
     ['یوزرنیم', u.username ? '@' + u.username : '—'],
-    ['آیدی عددی', String(u.id)],
+    ['آیدی عددی', faNum(u.id)],
     ['نوع حساب', vip ? 'پرمیوم' : 'عادی'],
     ['اشتراک', sub],
-    ['الماس', String(a.diamonds)],
+    ['الماس', faNum(a.diamonds == null ? 0 : a.diamonds)],
     ['نقش', d.is_admin ? 'ادمین اصلی' : 'کاربر'],
   ];
   return '<div class="sect"><h4>حساب کاربری</h4><span>' +
       (d.signed === false ? 'حالت آزمایشی' : 'تأییدشده') + '</span></div>' +
+    walletCard() +
     '<div class="card">' + rows.map(r => (
       '<div class="row"><div class="rl"><div class="rt">' + esc(r[0]) + '</div></div>' +
       '<div class="rv">' + esc(r[1]) + '</div></div>'
@@ -1027,12 +1139,25 @@ function pick(i, go){
   if (go) { state.tab = go; state.game = null; }
   render();
   buzz('select');
+  try { window.scrollTo({top: 0, behavior: 'smooth'}); } catch (e) {}
+}
+
+function toggleGroup(key){
+  state.open[key] = !state.open[key];
+  const el = document.getElementById('acc-' + key);
+  if (el) {
+    el.classList.toggle('open', state.open[key]);
+    buzz('select');
+    return;
+  }
+  render();
 }
 
 function openGame(key){
   state.game = key;
   render();
   buzz('select');
+  try { window.scrollTo({top: 0, behavior: 'smooth'}); } catch (e) {}
 }
 
 function closeGame(){
@@ -1075,6 +1200,12 @@ function hideSplash(){
   setTimeout(() => { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 520);
 }
 
+function buyDiamonds(){
+  buzz('light');
+  toast('در حال باز کردن پیوی سازنده…');
+  setTimeout(() => openTg(CREATOR.url), 260);
+}
+
 async function toggleSelf(sid, btn){
   const r = await api('/api/toggle_self', {session_id: sid});
   if (!r.ok) { toast('تغییر انجام نشد'); return; }
@@ -1100,9 +1231,31 @@ async function toggleFeature(sid, key, btn){
     if (key === 'self_enabled') s.self_enabled = r.value;
   }
   if (btn) btn.classList.toggle('on', !!r.value);
+  updateGroupBadge(sid, groupKeyFor(key));
   buzz('light');
   const t = (FEATURE_META[key] && FEATURE_META[key].t) || key;
   toast(t + (r.value ? ' روشن شد' : ' خاموش شد'));
+}
+
+function groupKeyFor(field){
+  for (const g of GROUPS) if (g.keys.indexOf(field) >= 0) return g.key;
+  return '';
+}
+
+function updateGroupBadge(sid, gkey){
+  const g = GROUPS.find(x => x.key === gkey);
+  const el = document.getElementById('acc-' + gkey);
+  if (!g || !el) return;
+  const s = (state.data.sessions || []).find(x => x.id === sid) || currentSession();
+  if (!s || !s.features) return;
+  const keys = g.keys.filter(k => k in s.features);
+  const on = keys.filter(k => s.features[k]).length;
+  const badge = el.querySelector('.badge');
+  if (badge){
+    badge.textContent = faNum(on) + ' / ' + faNum(keys.length);
+    badge.classList.toggle('on', on > 0);
+    badge.classList.toggle('off', on === 0);
+  }
 }
 
 async function toggleGame(sid, key, btn){
@@ -1115,6 +1268,7 @@ async function toggleGame(sid, key, btn){
   if (btn) btn.classList.toggle('on', !!r.enabled);
   buzz('light');
   toast(r.enabled ? 'بازی روشن شد' : 'بازی خاموش شد');
+  render();
 }
 
 /* ------------------------------------------------------------------ sheets */
@@ -1122,7 +1276,7 @@ function openTheme(){
   const keys = Object.keys(THEMES);
   $('panel').innerHTML =
     '<div class="ptitle"><h3><img src="' + S('fi_palette') + '" alt="">رنگ ربات</h3>' +
-      '<button class="pclose" onclick="closeSheet()">' + bi('fi_close', true) + '</button></div>' +
+      '<button class="pclose" onclick="closeSheet()">' + bi('fi_close') + '</button></div>' +
     '<div class="swatches">' + keys.map(k => {
       const t = THEMES[k];
       return '<button class="swatch ' + (k === state.theme ? 'active' : '') +
