@@ -27,7 +27,7 @@ jobs:
           command -v ffmpeg >/dev/null || sudo apt-get install -y -q ffmpeg || true
           mkdir -p /tmp/gifsrc
           unzip -q -o assets/TREXY_All_Animated_Icons.zip -d /tmp/gifsrc
-          for pair in emoji_04:gif_04 emoji_05:gif_05 emoji_06:gif_06; do
+          for pair in emoji_02:gif_02 emoji_03:gif_03 emoji_04:gif_04 emoji_05:gif_05 emoji_06:gif_06; do
             in_name=${pair%%:*}
             out_name=${pair##*:}
             src=$(find /tmp/gifsrc -name "${in_name}_512.gif" | head -n 1)
