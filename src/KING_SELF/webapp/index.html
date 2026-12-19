@@ -41,33 +41,52 @@
   .app{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:10px 14px 0}
 
   /* ---------- animations ---------- */
-  @keyframes fadeUp{from{transform:translateY(14px)}to{transform:none}}
-  @keyframes popIn{from{transform:scale(.97)}to{transform:none}}
-  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-  @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
-  @keyframes pulseGlow{0%,100%{filter:drop-shadow(0 0 6px var(--g1))}50%{filter:drop-shadow(0 0 22px var(--g1))}}
+  @keyframes fadeUp{from{opacity:.25;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes popIn{from{opacity:.35;transform:scale(.96)}to{opacity:1;transform:none}}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+  @keyframes wob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+  @keyframes pulseGlow{0%,100%{opacity:.75}50%{opacity:1}}
   @keyframes shimmer{0%{background-position:-140% 0}100%{background-position:240% 0}}
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes waveMove{from{transform:translateX(0)}to{transform:translateX(-180px)}}
   @keyframes eyeBlink{0%,92%,100%{opacity:1}95%{opacity:.25}}
   @keyframes barRun{from{transform:translateX(-100%)}to{transform:translateX(220%)}}
   @keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
-  @keyframes shine{0%{transform:translateX(-120%) rotate(18deg)}100%{transform:translateX(220%) rotate(18deg)}}
+  @keyframes navPop{0%{transform:translateY(0) scale(1)}45%{transform:translateY(-5px) scale(1.16)}
+    100%{transform:translateY(-3px) scale(1.1)}}
 
-  /* ---------- icons ---------- */
-  .ic{width:22px;height:22px;display:block;filter:brightness(0) invert(1);opacity:.95;
-    pointer-events:none}
-  .ic.sm{width:18px;height:18px}
-  .ici{width:26px;height:26px;display:block;pointer-events:none;object-fit:contain}
-  .tile{position:relative;width:44px;height:44px;flex:0 0 44px;border-radius:15px;
-    display:grid;place-items:center;overflow:hidden;
-    background:linear-gradient(150deg,var(--a1),var(--a2));
-    border:1px solid rgba(255,255,255,.22);
-    box-shadow:0 8px 22px var(--g1), inset 0 1px 0 rgba(255,255,255,.55),
-      inset 0 -9px 16px rgba(0,0,0,.38)}
-  .tile::after{content:"";position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 58%)}
-  .tile .ic{width:23px;height:23px;position:relative;z-index:2}
+  /* ---------- icons (Fluent Emoji 3D set, MIT) ---------- */
+  .ib{position:relative;width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;
+    filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+  .ib::before{content:"";position:absolute;inset:-3px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle at 50% 62%, var(--g1), transparent 68%);
+    filter:blur(6px);animation:pulseGlow 4s ease-in-out infinite}
+  .ib img{position:relative;z-index:1;width:40px;height:40px;object-fit:contain;display:block;
+    animation:bob 3.8s ease-in-out infinite;will-change:transform}
+  .ib.wob img{animation:wob 5.2s ease-in-out infinite}
+  .ib.sm{width:38px;height:38px;flex:0 0 38px}
+  .ib.sm img{width:32px;height:32px}
+  .ib.big{width:66px;height:66px;flex:0 0 66px;margin:0 auto 10px}
+  .ib.big img{width:58px;height:58px}
+  .ib:active img{transform:scale(.9)}
+  .row:nth-child(2n) .ib img{animation-delay:.55s}
+  .row:nth-child(3n) .ib img{animation-delay:1.1s}
+  .row:nth-child(4n) .ib img{animation-delay:1.7s}
+
+  /* glossy text-style badges */
+  .tb{width:44px;height:44px;flex:0 0 44px;border-radius:15px;display:grid;place-items:center;
+    font-family:-apple-system,system-ui,sans-serif;font-weight:900;font-size:20px;line-height:1;
+    color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.45);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -9px 16px rgba(0,0,0,.32),
+      0 8px 18px rgba(0,0,0,.45);
+    animation:bob 4s ease-in-out infinite;will-change:transform}
+  .tb-b{background:linear-gradient(150deg,#7fb2ff,#1d4ed8)}
+  .tb-i{background:linear-gradient(150deg,#c9a2ff,#7c3aed)}
+  .tb-u{background:linear-gradient(150deg,#7ff0b4,#15803d)}
+  .tb-s{background:linear-gradient(150deg,#ff9aa8,#be123c)}
+  .tb-q{background:linear-gradient(150deg,#ffd98a,#b45309)}
+  .row:nth-child(2n) .tb{animation-delay:.6s}
+  .row:nth-child(3n) .tb{animation-delay:1.2s}
 
   /* ---------- splash ---------- */
   .splash{position:fixed;inset:0;z-index:80;display:grid;place-items:center;
@@ -75,7 +94,8 @@
     transition:opacity .45s ease, transform .45s ease}
   .splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
   .splash .inner{display:grid;justify-items:center;gap:18px;padding:16px}
-  .logo{width:min(56vw,220px);height:auto;border-radius:26px;animation:pulseGlow 3.2s ease-in-out infinite}
+  .logo{width:min(56vw,220px);height:auto;border-radius:26px;
+    animation:pulseGlow 3.2s ease-in-out infinite}
   .logo .eye{animation:eyeBlink 5s ease-in-out infinite}
   .accent{fill:var(--a1)}
   .outline{stroke:rgba(255,255,255,.28);stroke-width:2;stroke-linejoin:round}
@@ -96,11 +116,12 @@
   .brand{font-size:20px;font-weight:900;letter-spacing:.04em;
     background:linear-gradient(120deg,#fff,var(--a1) 70%,var(--a2));
     -webkit-background-clip:text;background-clip:text;color:transparent}
-  .iconbtn{width:42px;height:42px;flex:0 0 42px;border-radius:50%;border:1px solid var(--line);
-    background:var(--card);display:grid;place-items:center;cursor:pointer;
-    transition:transform .15s ease, background .2s ease}
+  .iconbtn{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card);display:grid;place-items:center;cursor:pointer;overflow:hidden;
+    transition:transform .15s ease, background .2s ease;
+    filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
   .iconbtn:active{transform:scale(.92);background:var(--card2)}
-  .iconbtn .ic{width:21px;height:21px;animation:floaty 3.4s ease-in-out infinite}
+  .iconbtn img{width:26px;height:26px;object-fit:contain;animation:wob 5s ease-in-out infinite}
 
   /* ---------- views ---------- */
   #view{opacity:1}
@@ -122,20 +143,21 @@
   .hinfo{min-width:0;flex:1}
   .hname{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hsub{font-size:12px;color:var(--muted);direction:ltr;text-align:right}
-  .dia{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:16px;
+  .dia{display:flex;align-items:center;gap:6px;padding:7px 11px 7px 9px;border-radius:16px;
     background:var(--card2);border:1px solid var(--line);font-weight:800;font-size:15px}
-  .dia img{width:20px;height:20px;animation:floaty 2.6s ease-in-out infinite}
+  .dia img{width:22px;height:22px;object-fit:contain;animation:bob 2.8s ease-in-out infinite}
 
   /* ---------- plan badge ---------- */
-  .plan{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;
+  .plan{display:flex;align-items:center;gap:10px;margin-top:14px;padding:9px 12px;
     border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.04);
     overflow:hidden;position:relative}
   .plan::after{content:"";position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(100deg,transparent,rgba(255,255,255,.13),transparent);
     background-size:200% 100%;animation:shimmer 3.6s linear infinite}
-  .plan img{width:22px;height:22px;object-fit:contain;animation:bob 2.8s ease-in-out infinite}
-  .plan b{font-size:12.5px;font-weight:800}
-  .plan i{font-style:normal;font-size:11px;color:var(--muted);margin-right:auto}
+  .plan .pico{position:relative;width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center}
+  .plan .pico img{width:26px;height:26px;object-fit:contain;animation:bob 2.9s ease-in-out infinite}
+  .plan b{font-size:12.5px;font-weight:800;position:relative}
+  .plan i{font-style:normal;font-size:11px;color:var(--muted);margin-right:auto;position:relative}
   .plan.vip{border-color:transparent;background:linear-gradient(110deg,var(--a1),var(--a2));color:#fff}
   .plan.vip i{color:rgba(255,255,255,.85)}
 
@@ -156,14 +178,15 @@
 
   /* ---------- quick actions ---------- */
   .quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-  .q{display:grid;justify-items:center;gap:8px;padding:12px 4px;border-radius:22px;
+  .q{display:grid;justify-items:center;gap:6px;padding:12px 4px;border-radius:22px;
     border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink);
     font-family:inherit;font-size:11px;font-weight:700;
     transition:transform .15s ease, background .2s ease}
   .q:active{transform:scale(.95);background:var(--card2)}
-  .q .tile{width:42px;height:42px;flex:none;border-radius:16px;animation:floaty 3.4s ease-in-out infinite}
-  .q:nth-child(2) .tile{animation-delay:.5s}
-  .q:nth-child(3) .tile{animation-delay:1s}
+  .q .ib{width:46px;height:46px;flex:none}
+  .q .ib img{width:38px;height:38px}
+  .q:nth-child(2) .ib img{animation-delay:.5s}
+  .q:nth-child(3) .ib img{animation-delay:1s}
 
   /* ---------- sections ---------- */
   .sect{display:flex;align-items:center;justify-content:space-between;margin:18px 4px 10px}
@@ -183,10 +206,10 @@
 
   /* ---------- rows ---------- */
   .row{display:flex;align-items:center;justify-content:space-between;gap:12px;
-    padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
+    padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
   .row:last-child{border-bottom:0;padding-bottom:2px}
   .row:first-child{padding-top:2px}
-  .rl{display:flex;align-items:center;gap:11px;min-width:0}
+  .rl{display:flex;align-items:center;gap:10px;min-width:0}
   .rt{font-size:13.5px;font-weight:700}
   .rd{font-size:11px;color:var(--muted);line-height:1.5}
   .rv{font-size:12.5px;color:var(--a1);font-weight:700;max-width:45%;text-align:left;
@@ -214,15 +237,18 @@
     transition:transform .14s ease, box-shadow .2s ease;text-decoration:none}
   .btn:active{transform:scale(.97)}
   .btn.ghost{background:var(--card2);color:var(--ink);box-shadow:none}
+  .btn img{width:20px;height:20px;object-fit:contain}
   .btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 
   /* ---------- back bar ---------- */
   .back{display:flex;align-items:center;gap:10px;margin:0 2px 12px}
-  .back button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);
+  .back button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
     background:var(--card);display:grid;place-items:center;cursor:pointer;
     transition:transform .15s ease, background .2s ease}
   .back button:active{transform:scale(.92);background:var(--card2)}
-  .back h4{margin:0;font-size:15px;font-weight:800}
+  .back button img{width:24px;height:24px;object-fit:contain}
+  .back h4{margin:0;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .back h4 img{width:26px;height:26px;object-fit:contain;animation:bob 3.4s ease-in-out infinite}
 
   /* ---------- session chips ---------- */
   .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;
@@ -236,42 +262,41 @@
 
   /* ---------- game tiles ---------- */
   .games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .gtile{position:relative;display:grid;justify-items:center;gap:8px;padding:18px 10px;
+  .gtile{position:relative;display:grid;justify-items:center;gap:7px;padding:18px 10px 16px;
     border-radius:24px;border:1px solid var(--line);cursor:pointer;color:var(--ink);
     background:linear-gradient(150deg,var(--card2),var(--card));font-family:inherit;
     text-align:center;overflow:hidden;
     transition:transform .15s ease, background .25s ease}
-  .gtile::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
-    background:radial-gradient(120px 70px at 50% 0%,var(--g1),transparent 70%)}
+  .gtile::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.6;
+    background:radial-gradient(130px 80px at 50% 12%,var(--g1),transparent 70%)}
   .gtile:active{transform:scale(.96)}
-  .gtile .gwrap{position:relative;width:60px;height:60px;border-radius:20px;display:grid;
-    place-items:center;overflow:hidden;
-    background:linear-gradient(150deg,var(--a1),var(--a2));
-    border:1px solid rgba(255,255,255,.22);
-    box-shadow:0 10px 26px var(--g1), inset 0 1px 0 rgba(255,255,255,.55),
-      inset 0 -10px 18px rgba(0,0,0,.38);
-    animation:bob 3.2s ease-in-out infinite}
-  .gtile:nth-child(2) .gwrap{animation-delay:.5s}
-  .gtile:nth-child(3) .gwrap{animation-delay:1s}
-  .gtile:nth-child(4) .gwrap{animation-delay:1.5s}
-  .gtile:nth-child(5) .gwrap{animation-delay:2s}
-  .gtile .gwrap img{width:38px;height:38px;object-fit:contain;position:relative;z-index:2;
-    filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
-  .gtile .gwrap::after{content:"";position:absolute;inset:0;
-    background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,0) 55%)}
-  .gtile .gt{font-size:13.5px;font-weight:800;position:relative}
-  .gtile .gs{font-size:10.5px;color:var(--muted);position:relative}
+  .gtile .gwrap{position:relative;width:68px;height:68px;border-radius:22px;display:grid;
+    place-items:center;z-index:1;
+    background:radial-gradient(circle at 50% 30%, rgba(255,255,255,.10), rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 12px 26px rgba(0,0,0,.45)}
+  .gtile .gwrap img{width:46px;height:46px;object-fit:contain;display:block;position:relative;z-index:1;
+    filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));
+    animation:bob 3.4s ease-in-out infinite;will-change:transform}
+  .gtile:nth-child(2) .gwrap img{animation-delay:.5s}
+  .gtile:nth-child(3) .gwrap img{animation-delay:1s}
+  .gtile:nth-child(4) .gwrap img{animation-delay:1.5s}
+  .gtile:nth-child(5) .gwrap img{animation-delay:2s}
+  .gtile .gt{font-size:13.5px;font-weight:800;position:relative;z-index:1}
+  .gtile .gs{font-size:10.5px;color:var(--muted);position:relative;z-index:1}
   .gtile.off{opacity:.66}
-  .gdot{position:absolute;top:10px;left:10px;width:9px;height:9px;border-radius:50%;
-    background:var(--a1);box-shadow:0 0 10px var(--a1)}
-  .gtile.off .gdot{background:var(--muted);box-shadow:none}
+  .gdot{position:absolute;top:11px;left:11px;width:9px;height:9px;border-radius:50%;z-index:2;
+    background:var(--a1);box-shadow:0 0 10px var(--a1);animation:pulseGlow 2.6s ease-in-out infinite}
+  .gtile.off .gdot{background:var(--muted);box-shadow:none;animation:none}
 
   /* ---------- links ---------- */
-  .linkrow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;
+  .linkrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:20px;
     border:1px solid var(--line);background:var(--card);margin-bottom:10px;cursor:pointer;
     color:var(--ink);font-family:inherit;text-align:right;width:100%;
     transition:transform .14s ease, background .2s ease}
   .linkrow:active{transform:scale(.98);background:var(--card2)}
+  .linkrow .ib{width:42px;height:42px;flex:0 0 42px}
+  .linkrow .ib img{width:34px;height:34px}
   .linkrow .lt{flex:1;min-width:0}
   .linkrow .lt b{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
   .linkrow .lt span{font-size:12.5px;font-weight:800;direction:ltr;display:block;
@@ -285,15 +310,17 @@
     grid-template-columns:repeat(4,1fr);gap:4px;padding:7px;border-radius:26px;
     border:1px solid var(--line);background:rgba(14,10,14,.85);backdrop-filter:blur(20px);
     box-shadow:0 18px 40px rgba(0,0,0,.5)}
-  .nb{display:grid;justify-items:center;gap:5px;padding:8px 2px;border:0;background:none;
+  .nb{display:grid;justify-items:center;gap:4px;padding:7px 2px 6px;border:0;background:none;
     color:var(--muted);font-family:inherit;font-size:10.5px;font-weight:700;cursor:pointer;
     border-radius:18px;transition:color .25s ease, background .25s ease, transform .18s ease}
-  .nb img{width:24px;height:24px;filter:brightness(0) invert(1);opacity:.62;
-    transition:opacity .25s ease, transform .25s cubic-bezier(.2,.9,.25,1)}
+  .nb img{width:27px;height:27px;object-fit:contain;
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.45)) saturate(.55) brightness(.88);
+    opacity:.66;will-change:transform;
+    transition:opacity .25s ease, transform .3s cubic-bezier(.2,.9,.25,1), filter .25s ease}
   .nb:active{transform:scale(.93)}
   .nb.on{color:var(--ink);background:rgba(255,255,255,.07)}
-  .nb.on img{opacity:1;transform:translateY(-2px) scale(1.08);
-    filter:brightness(0) invert(1) drop-shadow(0 0 10px var(--a1))}
+  .nb.on img{opacity:1;filter:drop-shadow(0 0 12px var(--a1)) saturate(1.05) brightness(1.04);
+    transform:translateY(-3px) scale(1.1);animation:navPop .38s cubic-bezier(.2,.9,.25,1) forwards}
 
   /* ---------- toast / sheet ---------- */
   .toast{position:fixed;left:50%;bottom:124px;transform:translateX(-50%) translateY(16px);
@@ -311,9 +338,11 @@
     max-height:86vh;overflow:auto;animation:up .28s cubic-bezier(.2,.9,.25,1)}
   @keyframes up{from{transform:translateY(46px);opacity:.35}to{transform:translateY(0);opacity:1}}
   .ptitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-  .ptitle h3{margin:0;font-size:15px;font-weight:800}
-  .pclose{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+  .ptitle h3{margin:0;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .ptitle h3 img{width:24px;height:24px;object-fit:contain;animation:wob 4.6s ease-in-out infinite}
+  .pclose{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);
     background:var(--card);display:grid;place-items:center;cursor:pointer}
+  .pclose img{width:20px;height:20px;object-fit:contain}
   .swatches{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
   .swatch{display:flex;align-items:center;gap:11px;padding:10px;border-radius:18px;cursor:pointer;
     border:1px solid var(--line);background:var(--card);font-family:inherit;color:var(--ink);
@@ -321,16 +350,23 @@
   .swatch:active{transform:scale(.97)}
   .swatch.active{border-color:var(--a1);background:var(--card2);
     box-shadow:0 0 0 1px var(--a1), 0 10px 26px var(--g1)}
-  .dot{width:32px;height:32px;flex:0 0 32px;border-radius:50%;display:grid;place-items:center}
+  .dot{position:relative;width:34px;height:34px;flex:0 0 34px;border-radius:50%;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55), inset 0 -8px 12px rgba(0,0,0,.32),
+      0 6px 14px rgba(0,0,0,.4)}
+  .dot::after{content:"";position:absolute;inset:4px 5px auto 5px;height:10px;border-radius:50%;
+    background:linear-gradient(180deg,rgba(255,255,255,.55),transparent)}
 
-  .empty{text-align:center;padding:26px 12px;color:var(--muted);font-size:12.5px;line-height:1.9}
-  .empty img{width:40px;height:40px;display:block;margin:0 auto 10px;opacity:.9;
-    animation:bob 3.2s ease-in-out infinite}
+  .empty{text-align:center;padding:22px 12px;color:var(--muted);font-size:12.5px;line-height:1.9}
   .dbg{font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#6b5b63;direction:ltr;
     margin-top:6px;word-break:break-all}
   .spin{width:24px;height:24px;margin:34px auto;border-radius:50%;
     border:2px solid rgba(255,255,255,.12);border-top-color:var(--a1);
     animation:spin .8s linear infinite}
+
+  @media (prefers-reduced-motion: reduce){
+    .ib img,.ib.wob img,.tb,.nb.on img,.gtile .gwrap img,.iconbtn img,.dia img,
+    .plan .pico img,.back h4 img{animation:none}
+  }
 </style>
 </head>
 <body>
@@ -365,7 +401,7 @@
         fill="url(#armorG)" class="outline"/>
       <path d="M194 333C253 329 306 345 365 350 421 355 473 333 526 294L535 326C515 372 471 402 420 411 351 423 285 389 228 375Z"
         fill="#080409"/>
-      <path d="M229 382C289 391 347 419 410 415 464 411 503 384 534 350L548 383C522 436 473 472 412 483 351 492 290 463 253 432L217 404Z"
+      <path d="M229 382C289 391 347 419 410 415 464 411 503 384 534 350L552 382C520 424 470 456 414 462 356 468 286 438 232 410Z"
         fill="url(#jawG)" class="outline"/>
       <g fill="url(#fangG)">
         <path d="m235 337 20 2-8 31z"/><path d="m267 340 19 4-7 32z"/><path d="m299 346 19 4-6 31z"/>
@@ -393,7 +429,7 @@
   <div class="top">
     <div class="brand">TREXY <b>SELF</b></div>
     <button class="iconbtn" onclick="openTheme()" aria-label="رنگ ربات">
-      <img class="ic" src="/static/ph_palette.svg" alt="">
+      <img src="/static/fi_palette.svg" alt="">
     </button>
   </div>
   <div id="view"></div>
@@ -402,13 +438,13 @@
 <nav class="nav">
   <div class="navin">
     <button class="nb on" data-tab="home" onclick="setTab('home')">
-      <img src="/static/n_home.svg" alt="">خانه</button>
+      <img src="/static/fi_house.svg" alt="">خانه</button>
     <button class="nb" data-tab="features" onclick="setTab('features')">
-      <img src="/static/n_features.svg" alt="">قابلیت‌ها</button>
+      <img src="/static/fi_sparkles.svg" alt="">قابلیت‌ها</button>
     <button class="nb" data-tab="games" onclick="setTab('games')">
-      <img src="/static/ph_gamecontroller.svg" alt="">بازی‌ها</button>
+      <img src="/static/fi_video_game.svg" alt="">بازی‌ها</button>
     <button class="nb" data-tab="account" onclick="setTab('account')">
-      <img src="/static/ph_user.svg" alt="">حساب</button>
+      <img src="/static/fi_user.svg" alt="">حساب</button>
   </div>
 </nav>
 
@@ -428,45 +464,53 @@ const initData = (tg && tg.initData) || '';
 const unsafe = (tg && tg.initDataUnsafe) || {};
 const initUser = unsafe.user || {};
 
-/* logo: use webapp/logo.png when present, otherwise the built-in vector mark */
+/* logo: use webapp/logo.<ext> when present, otherwise the built-in vector mark */
 (function logoFallback(){
   const img = document.getElementById('logoImg');
   const svg = document.getElementById('logoFallback');
   if (!img || !svg) return;
-  const fail = function(){ img.style.display = 'none'; svg.style.display = 'block'; };
-  img.addEventListener('error', fail);
-  if (img.complete && img.naturalWidth === 0) fail();
+  const tries = ['/static/logo.png', '/static/logo.jpg', '/static/logo.webp', '/static/logo.jpeg'];
+  let i = 0;
+  const next = function(){
+    i += 1;
+    if (i < tries.length) { img.src = tries[i]; return; }
+    img.style.display = 'none';
+    svg.style.display = 'block';
+  };
+  img.addEventListener('error', next);
+  img.addEventListener('load', function(){
+    if (img.naturalWidth > 0) { svg.style.display = 'none'; }
+  });
+  if (img.complete && img.naturalWidth === 0) next();
 })();
 
 /* ------------------------------------------------------------------ icons */
 const S = (n) => '/static/' + n + '.svg';
-function glyph(name){
-  return '<img class="ic" src="' + S(name) + '" alt="">';
+function ib(name, cls){
+  return '<span class="ib ' + (cls || '') + '"><img src="' + S(name) + '" alt=""></span>';
 }
-function tile(name){
-  return '<span class="tile">' + glyph(name) + '</span>';
-}
-function mascot(name){
-  return '<img class="ici" src="' + S(name) + '" alt="">';
+function bi(name, bare){
+  if (bare) return '<img src="' + S(name) + '" alt="">';
+  return '<span class="ib sm"><img src="' + S(name) + '" alt=""></span>';
 }
 
 /* ------------------------------------------------------------------ themes */
 const THEMES = {
-  ember:  {name:'قرمز آتشین', e:'🔥', a1:'#ff6b81', a2:'#ff2d55', bg1:'#0a0509', bg2:'#1a0508',
+  ember:  {name:'قرمز آتشین', a1:'#ff6b81', a2:'#ff2d55', bg1:'#0a0509', bg2:'#1a0508',
            g1:'rgba(255,45,85,.30)', g2:'rgba(255,120,140,.16)'},
-  violet: {name:'بنفش', e:'🟣', a1:'#b794f6', a2:'#7c3aed', bg1:'#08060f', bg2:'#12081f',
+  violet: {name:'بنفش', a1:'#b794f6', a2:'#7c3aed', bg1:'#08060f', bg2:'#12081f',
            g1:'rgba(147,51,234,.30)', g2:'rgba(183,148,246,.16)'},
-  mint:   {name:'سبز نئون', e:'🟢', a1:'#7ef7b0', a2:'#10b981', bg1:'#04100b', bg2:'#04170f',
+  mint:   {name:'سبز نئون', a1:'#7ef7b0', a2:'#10b981', bg1:'#04100b', bg2:'#04170f',
            g1:'rgba(16,185,129,.30)', g2:'rgba(126,247,176,.14)'},
-  sky:    {name:'آبی', e:'🔵', a1:'#7dd3fc', a2:'#2563eb', bg1:'#040a12', bg2:'#05101f',
+  sky:    {name:'آبی', a1:'#7dd3fc', a2:'#2563eb', bg1:'#040a12', bg2:'#05101f',
            g1:'rgba(37,99,235,.30)', g2:'rgba(125,211,252,.16)'},
-  sunset: {name:'نارنجی', e:'🟠', a1:'#ffb066', a2:'#f97316', bg1:'#0d0703', bg2:'#180b02',
+  sunset: {name:'نارنجی', a1:'#ffb066', a2:'#f97316', bg1:'#0d0703', bg2:'#180b02',
            g1:'rgba(249,115,22,.30)', g2:'rgba(255,176,102,.16)'},
-  rose:   {name:'صورتی', e:'🌸', a1:'#ff9ecb', a2:'#db2777', bg1:'#0b0508', bg2:'#180511',
+  rose:   {name:'صورتی', a1:'#ff9ecb', a2:'#db2777', bg1:'#0b0508', bg2:'#180511',
            g1:'rgba(219,39,119,.30)', g2:'rgba(255,158,203,.16)'},
-  gold:   {name:'طلایی', e:'🟡', a1:'#ffd479', a2:'#d97706', bg1:'#0b0803', bg2:'#150e02',
+  gold:   {name:'طلایی', a1:'#ffd479', a2:'#d97706', bg1:'#0b0803', bg2:'#150e02',
            g1:'rgba(217,119,6,.30)', g2:'rgba(255,212,121,.16)'},
-  mono:   {name:'مشکی', e:'⚫', a1:'#cbd5e1', a2:'#64748b', bg1:'#050607', bg2:'#0b0d10',
+  mono:   {name:'مشکی', a1:'#cbd5e1', a2:'#64748b', bg1:'#050607', bg2:'#0b0d10',
            g1:'rgba(148,163,184,.22)', g2:'rgba(203,213,225,.12)'},
 };
 
@@ -583,29 +627,29 @@ async function api(path, body){
 
 /* ------------------------------------------------------------------ content */
 const FEATURE_META = {
-  self_enabled:           {t:'سلف خودکار',   d:'پاسخ و فعالیت خودکار اکانت',      i:'ph_bolt'},
-  always_online:          {t:'همیشه آنلاین',  d:'آنلاین ماندن ۲۴ ساعته',           i:'ph_power'},
-  fake_activity:          {t:'فعالیت نمایشی', d:'تایپ جعلی برای نشان‌دادن فعالیت', i:'ph_sparkle'},
-  clock_enabled:          {t:'ساعت پروفایل',  d:'ساعت زنده روی اسم یا بیو',         i:'ph_clock'},
-  comment_enabled:        {t:'کامنت خودکار',  d:'کامنت زیر پست‌های کانال',          i:'ph_chat'},
-  dog_food_enabled:       {t:'غذای سگ',       d:'در گروه‌های پیوپیو',               i:'ph_bone'},
-  ttl_save_enabled:       {t:'ذخیرهٔ مدیا',    d:'نگه‌داشتن مدیای ناپدیدشونده',       i:'ph_download'},
-  msg_style_bold:         {t:'بولد',          d:'متن پررنگ',                      i:'ph_textb'},
-  msg_style_italic:       {t:'ایتالیک',       d:'متن کج',                         i:'ph_textb'},
-  msg_style_underline:    {t:'خط زیر',        d:'زیرخط‌دار',                      i:'ph_textb'},
-  msg_style_strike:       {t:'خط‌خورده',       d:'روی متن خط',                      i:'ph_textb'},
-  msg_style_spoiler:      {t:'اسپویلر',       d:'مخفی تا لمس',                    i:'ph_textb'},
-  msg_style_quote:        {t:'نقل‌قول',        d:'در قاب نقل‌قول',                   i:'ph_textb'},
-  piu_revenge:            {t:'انتقام خودکار',  d:'انتقام بعد از شلیک',              i:'ph_crosshair'},
-  chico_love_enabled:     {t:'عشق و بوس',     d:'بوس و ماچ خودکار',               i:'ph_heart'},
-  chico_spouse_enabled:   {t:'حالت همسری',    d:'همسر برای چیکو',                  i:'ph_user'},
-  chico_work_enabled:     {t:'کار کردن',      d:'کار برای سکه',                    i:'ph_briefcase'},
-  chico_lesson_enabled:   {t:'درس و کلاس',     d:'کلاس رفتن',                       i:'ph_book'},
-  chico_machine_enabled:  {t:'ماشین‌سواری',     d:'ماشین چیکو',                      i:'ph_car'},
-  chico_smuggle_enabled:  {t:'قاچاق',         d:'قاچاق کالا',                       i:'ph_package'},
-  chico_profit_enabled:   {t:'سود',           d:'مدیریت سود',                      i:'ph_chart'},
-  meowie_pishi_enabled:   {t:'پیشی',          d:'پیشی و میو',                       i:'ph_cat'},
-  meowie_fish_enabled:    {t:'ماهی',          d:'ماهی و یخچال',                     i:'ph_fish'},
+  self_enabled:           {t:'سلف خودکار',   d:'پاسخ و فعالیت خودکار اکانت',      i:'fi_trex'},
+  always_online:          {t:'همیشه آنلاین',  d:'آنلاین ماندن ۲۴ ساعته',           i:'fi_online'},
+  fake_activity:          {t:'فعالیت نمایشی', d:'تایپ جعلی برای نشان‌دادن فعالیت', i:'fi_dizzy'},
+  clock_enabled:          {t:'ساعت پروفایل',  d:'ساعت زنده روی اسم یا بیو',         i:'fi_clock'},
+  comment_enabled:        {t:'کامنت خودکار',  d:'کامنت زیر پست‌های کانال',          i:'fi_chat'},
+  dog_food_enabled:       {t:'غذای سگ',       d:'در گروه‌های پیوپیو',               i:'fi_bone'},
+  ttl_save_enabled:       {t:'ذخیرهٔ مدیا',    d:'نگه‌داشتن مدیای ناپدیدشونده',       i:'fi_save'},
+  msg_style_bold:         {t:'بولد',          d:'متن پررنگ',                      b:'B', bc:'b'},
+  msg_style_italic:       {t:'ایتالیک',       d:'متن کج',                         b:'I', bc:'i', bi:1},
+  msg_style_underline:    {t:'خط زیر',        d:'زیرخط‌دار',                      b:'U', bc:'u', bu:1},
+  msg_style_strike:       {t:'خط‌خورده',       d:'روی متن خط',                      b:'S', bc:'s', bs:1},
+  msg_style_spoiler:      {t:'اسپویلر',       d:'مخفی تا لمس',                    i:'fi_eye'},
+  msg_style_quote:        {t:'نقل‌قول',        d:'در قاب نقل‌قول',                   b:'❝', bc:'q'},
+  piu_revenge:            {t:'انتقام خودکار',  d:'انتقام بعد از شلیک',              i:'fi_bomb'},
+  chico_love_enabled:     {t:'عشق و بوس',     d:'بوس و ماچ خودکار',               i:'fi_heart'},
+  chico_spouse_enabled:   {t:'حالت همسری',    d:'همسر برای چیکو',                  i:'fi_ring'},
+  chico_work_enabled:     {t:'کار کردن',      d:'کار برای سکه',                    i:'fi_briefcase'},
+  chico_lesson_enabled:   {t:'درس و کلاس',     d:'کلاس رفتن',                       i:'fi_books'},
+  chico_machine_enabled:  {t:'ماشین‌سواری',     d:'ماشین چیکو',                      i:'fi_car'},
+  chico_smuggle_enabled:  {t:'قاچاق',         d:'قاچاق کالا',                       i:'fi_package'},
+  chico_profit_enabled:   {t:'سود',           d:'مدیریت سود',                      i:'fi_chart'},
+  meowie_pishi_enabled:   {t:'پیشی',          d:'پیشی و میو',                       i:'fi_cat'},
+  meowie_fish_enabled:    {t:'ماهی',          d:'ماهی و یخچال',                     i:'fi_fish'},
 };
 
 const INFO_LABELS = {
@@ -628,21 +672,21 @@ const FEATURE_TABS = [
 ];
 
 const GAMES = {
-  trex:    {t:'تیرکسی',  m:'e_trex', d:'غرش و بازی تیرکس در گروه‌ها',
+  trex:    {t:'تیرکسی',  m:'fi_trex',  d:'غرش و بازی تیرکس در گروه‌ها',
             features:[], info:['roar_text'],
             hint:'با فرمان «غرش» در چت‌های وصل‌شده بازی می‌کند.'},
-  meowie:  {t:'میویی',   m:'e_cat',  d:'پیشی، ماهی و یخچال',
+  meowie:  {t:'میویی',   m:'fi_cat',   d:'پیشی، ماهی و یخچال',
             features:['meowie_pishi_enabled','meowie_fish_enabled'],
             info:['meow_text'], hint:'با فرمان «میو» اجرا می‌شود.'},
-  piu_piu: {t:'پیو پیو', m:'e_gun',  d:'شلیک و انتقام',
+  piu_piu: {t:'پیو پیو', m:'fi_gun',   d:'شلیک و انتقام',
             features:['piu_revenge'], info:['piu_text'],
             hint:'با فرمان «پیو پیو» اجرا می‌شود.'},
-  chico:   {t:'چیکو',    m:'e_chick', d:'پروفیت، کار و درس',
+  chico:   {t:'چیکو',    m:'fi_chick', d:'پروفیت، کار و درس',
             features:['chico_love_enabled','chico_spouse_enabled','chico_work_enabled',
                       'chico_lesson_enabled','chico_machine_enabled','chico_smuggle_enabled',
                       'chico_profit_enabled'],
             info:['chico_love_text'], hint:'با فرمان «پروفیت» اجرا می‌شود.'},
-  catcher: {t:'کچر',     m:'e_dart', d:'شکار هدیه‌ها',
+  catcher: {t:'کچر',     m:'fi_hit2',  d:'شکار هدیه‌ها',
             features:[], info:[], hint:'هدیه‌های چت‌های وصل‌شده را شکار می‌کند.'},
 };
 
@@ -703,7 +747,7 @@ function sessionChips(){
 }
 
 function emptySessions(){
-  return '<div class="card"><div class="empty">' + mascot('e_trex') +
+  return '<div class="card"><div class="empty">' + ib('fi_robot', 'big') +
     'هنوز سشنی وصل نشده.<br>از ربات با دستور <b>.پنل</b> اکانتت را وصل کن.</div></div>';
 }
 
@@ -711,19 +755,28 @@ function linksBlock(){
   return '' +
     '<div class="sect"><h4>ارتباط با ما</h4><span></span></div>' +
     '<button class="linkrow" onclick="openTg(\'' + CREATOR.url + '\')">' +
-      tile('ph_usercircle') +
+      ib('fi_creator') +
       '<span class="lt"><b>سازنده</b><span>@' + CREATOR.name + '</span></span>' +
     '</button>' +
     '<button class="linkrow" onclick="openTg(\'' + CHANNEL.url + '\')">' +
-      tile('ph_megaphone') +
+      ib('fi_megaphone') +
       '<span class="lt"><b>کانال ربات</b><span>@' + CHANNEL.name + '</span></span>' +
     '</button>';
 }
 
 function featureRow(sid, key, value){
-  const m = FEATURE_META[key] || {t:key, d:'', i:'ph_bolt'};
+  const m = FEATURE_META[key] || {t:key, d:'', i:'fi_sparkles'};
+  let ico;
+  if (m.b){
+    const sty = (m.bi ? 'font-style:italic;' : '') +
+      (m.bu ? 'text-decoration:underline;' : '') +
+      (m.bs ? 'text-decoration:line-through;' : '');
+    ico = '<span class="tb tb-' + m.bc + '" style="' + sty + '">' + m.b + '</span>';
+  } else {
+    ico = ib(m.i);
+  }
   return '<div class="row">' +
-    '<div class="rl">' + tile(m.i) +
+    '<div class="rl">' + ico +
       '<div><div class="rt">' + esc(m.t) + '</div>' +
       '<div class="rd">' + esc(m.d) + '</div></div></div>' +
     '<button class="sw ' + (value ? 'on' : '') + '" data-f="' + key + '" ' +
@@ -756,11 +809,10 @@ function renderHome(){
           '<div class="hname">' + esc(nm) + '</div>' +
           '<div class="hsub">' + (u.username ? '@' + esc(u.username) : 'آیدی: ' + esc(u.id)) + '</div>' +
         '</div>' +
-        '<div class="dia"><img src="' + S('e_gem') + '" alt="">' + esc(a.diamonds) + '</div>' +
+        '<div class="dia"><img src="' + S('fi_gem') + '" alt="">' + esc(a.diamonds) + '</div>' +
       '</div>' +
       '<div class="plan ' + (vip ? 'vip' : '') + '">' +
-        '<img src="' + S(vip ? 'e_crown' : 'ph_user') + '" alt="" ' +
-          (vip ? '' : 'style="filter:brightness(0) invert(1);opacity:.85') + '>' +
+        '<span class="pico"><img src="' + S(vip ? 'fi_crown' : 'fi_user') + '" alt=""></span>' +
         '<b>' + (vip ? 'کاربر پرمیوم' : 'کاربر عادی') + '</b>' +
         '<i>' + (vip ? esc(sub) + ' اعتبار' : 'اشتراک فعال نیست') + '</i>' +
       '</div>' +
@@ -775,9 +827,9 @@ function renderHome(){
     '</div>' +
 
     '<div class="quick">' +
-      '<button class="q" onclick="setTab(\'features\')">' + tile('ph_sparkle') + 'قابلیت‌ها</button>' +
-      '<button class="q" onclick="setTab(\'games\')">' + tile('ph_gamecontroller') + 'بازی‌ها</button>' +
-      '<button class="q" onclick="refresh()">' + tile('ph_refresh') + 'تازه‌سازی</button>' +
+      '<button class="q" onclick="setTab(\'features\')">' + ib('fi_sparkles') + 'قابلیت‌ها</button>' +
+      '<button class="q" onclick="setTab(\'games\')">' + ib('fi_video_game') + 'بازی‌ها</button>' +
+      '<button class="q" onclick="refresh()">' + ib('fi_refresh', 'wob') + 'تازه‌سازی</button>' +
     '</div>' +
 
     '<div class="sect"><h4>سشن‌های متصل</h4><span>' + sessions.length + ' اکانت</span></div>';
@@ -798,7 +850,7 @@ function renderHome(){
         '<span class="tag">#' + se.id + '</span>' +
       '</div>' +
       '<div class="row">' +
-        '<div class="rl">' + tile('ph_bolt') +
+        '<div class="rl">' + ib('fi_trex') +
           '<div><div class="rt">سلف خودکار</div>' +
           '<div class="rd">' + (se.self_enabled ? 'روشن' : 'خاموش') + '</div></div></div>' +
         '<button class="sw ' + (se.self_enabled ? 'on' : '') + '" ' +
@@ -831,7 +883,7 @@ function renderFeatures(){
     html += '<div class="sect"><h4>' + esc(group.title) + '</h4><span></span></div>' +
       '<div class="card">' + keys.map(k => featureRow(s.id, k, feats[k])).join('') + '</div>';
   }
-  if (!shown) html += '<div class="card"><div class="empty">' + mascot('e_sparkle') +
+  if (!shown) html += '<div class="card"><div class="empty">' + ib('fi_sparkles', 'big') +
     'این اکانت هنوز تنظیماتی ندارد.</div></div>';
 
   const info = s.info || {};
@@ -841,7 +893,7 @@ function renderFeatures(){
   if (infoKeys.length) {
     html += '<div class="sect"><h4>تنظیمات فعلی</h4><span>فقط نمایش</span></div><div class="card">' +
       infoKeys.map(k => (
-        '<div class="row"><div class="rl">' + tile('ph_clock') +
+        '<div class="row"><div class="rl">' + ib('fi_clock', 'sm') +
           '<div class="rt">' + esc(INFO_LABELS[k]) + '</div></div>' +
         '<div class="rv">' + esc(String(info[k])) + '</div></div>'
       )).join('') + '</div>';
@@ -865,18 +917,18 @@ function renderGames(){
     const rows = (g.features || []).filter(k => k in feats);
 
     let html = '' +
-      '<div class="back"><button onclick="closeGame()">' + glyph('ph_back') + '</button>' +
-        '<h4>' + esc(g.t) + '</h4></div>' +
+      '<div class="back"><button onclick="closeGame()">' + bi('fi_back', true) + '</button>' +
+        '<h4><img src="' + S(g.m) + '" alt="">' + esc(g.t) + '</h4></div>' +
 
       '<div class="card">' +
         '<div class="row">' +
-          '<div class="rl"><span class="tile"><img class="ici" src="' + S(g.m) + '" alt=""></span>' +
+          '<div class="rl">' + ib(g.m) +
             '<div><div class="rt">' + esc(g.t) + '</div>' +
             '<div class="rd">' + esc(g.d) + '</div></div></div>' +
           '<button class="sw ' + (st.enabled ? 'on' : '') + '" ' +
             'onclick="toggleGame(' + s.id + ',\'' + key + '\',this)"><i></i></button>' +
         '</div>' +
-        '<div class="row"><div class="rl">' + tile('ph_chat') +
+        '<div class="row"><div class="rl">' + ib('fi_chat', 'sm') +
           '<div class="rt">چت‌های فعال</div></div>' +
           '<div class="rv">' + (st.chats ? (st.chats + ' چت') : 'بدون چت') + '</div></div>' +
       '</div>';
@@ -892,13 +944,13 @@ function renderGames(){
     if (infoKeys.length) {
       html += '<div class="sect"><h4>تنظیمات ' + esc(g.t) + '</h4><span>فقط نمایش</span></div>' +
         '<div class="card">' + infoKeys.map(k => (
-          '<div class="row"><div class="rl">' + tile('ph_clock') +
+          '<div class="row"><div class="rl">' + ib('fi_clock', 'sm') +
             '<div class="rt">' + esc(INFO_LABELS[k] || k) + '</div></div>' +
           '<div class="rv">' + esc(String(info[k])) + '</div></div>'
         )).join('') + '</div>';
     }
 
-    html += '<div class="card"><div class="empty">' + mascot(g.m) + esc(g.hint || '') + '</div></div>';
+    html += '<div class="card"><div class="empty">' + ib(g.m, 'big') + esc(g.hint || '') + '</div></div>';
     return html;
   }
 
@@ -914,7 +966,7 @@ function renderGames(){
         '<span class="gs">' + (st.chats ? (st.chats + ' چت فعال') : 'بدون چت') + '</span>' +
       '</button>';
     }).join('') + '</div>' +
-    '<div class="card" style="margin-top:12px"><div class="empty">' + mascot('e_dart') +
+    '<div class="card" style="margin-top:12px"><div class="empty">' + ib('fi_sparkles', 'big') +
     'روی هر بازی بزن تا تنظیمات خودش باز شود.<br>' +
     'وصل‌کردن چت‌ها از ربات: <b>.پنل</b> → بازی‌ها</div></div>';
   return html;
@@ -940,8 +992,8 @@ function renderAccount(){
       '<div class="row"><div class="rl"><div class="rt">' + esc(r[0]) + '</div></div>' +
       '<div class="rv">' + esc(r[1]) + '</div></div>'
     )).join('') + '</div>' +
-    '<div class="card"><button class="btn" onclick="openTheme()">' + glyph('ph_palette') +
-      'رنگ ربات</button></div>' +
+    '<div class="card"><button class="btn" onclick="openTheme()">' +
+      '<img src="' + S('fi_palette') + '" alt="">رنگ ربات</button></div>' +
     linksBlock();
 }
 
@@ -1002,7 +1054,7 @@ async function load(quiet){
       const why = REASONS[r.reason] || 'باید از داخل تلگرام باز شود.';
       const dbg = 'initData: ' + initData.length + ' chars · user: ' + (initUser.id || 0) +
         ' · ' + (r.reason || r.error || 'unknown');
-      $('view').innerHTML = '<div class="card"><div class="empty">' + mascot('e_trex') +
+      $('view').innerHTML = '<div class="card"><div class="empty">' + ib('fi_lock', 'big') +
         esc(why) + '<div class="dbg">' + esc(dbg) + '</div></div></div>';
       return;
     }
@@ -1011,7 +1063,7 @@ async function load(quiet){
     if (quiet) toast('به‌روز شد');
   } catch (e) {
     hideSplash();
-    $('view').innerHTML = '<div class="card"><div class="empty">' + mascot('e_trex') +
+    $('view').innerHTML = '<div class="card"><div class="empty">' + ib('fi_robot', 'big') +
       'ارتباط با سرور برقرار نشد.<br>دوباره تلاش کن.</div></div>';
   }
 }
@@ -1069,8 +1121,8 @@ async function toggleGame(sid, key, btn){
 function openTheme(){
   const keys = Object.keys(THEMES);
   $('panel').innerHTML =
-    '<div class="ptitle"><h3>رنگ ربات</h3>' +
-      '<button class="pclose" onclick="closeSheet()">' + glyph('ph_close') + '</button></div>' +
+    '<div class="ptitle"><h3><img src="' + S('fi_palette') + '" alt="">رنگ ربات</h3>' +
+      '<button class="pclose" onclick="closeSheet()">' + bi('fi_close', true) + '</button></div>' +
     '<div class="swatches">' + keys.map(k => {
       const t = THEMES[k];
       return '<button class="swatch ' + (k === state.theme ? 'active' : '') +
@@ -1092,7 +1144,7 @@ function chooseTheme(k){
 setTimeout(() => {
   if (!initData){
     hideSplash();
-    $('view').innerHTML = '<div class="card"><div class="empty">' + mascot('e_trex') +
+    $('view').innerHTML = '<div class="card"><div class="empty">' + ib('fi_phone', 'big') +
       'این صفحه باید از داخل تلگرام و از دکمهٔ مینی‌اپ بات باز شود.</div></div>';
   } else {
     load();
