@@ -257,6 +257,9 @@
     animation:popIn .3s ease}
   .shead{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .sname{font-size:15px;font-weight:800}
+  .vwrap{display:inline-flex;align-items:center}
+  .vchk{width:30px;height:30px;object-fit:contain;margin-inline-end:6px}
+  .vskull{width:18px;height:18px;object-fit:contain;vertical-align:middle;margin-inline-end:4px}
   .ssub{font-size:11.5px;color:var(--muted);direction:ltr;text-align:right}
   .tag{font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:99px;
     border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--a1)}
@@ -519,8 +522,9 @@ const initUser = unsafe.user || {};
 
 /* ------------------------------------------------------------------ icons */
 const S = (n) => '/static/' + n + '.svg';
+function IMG(n){ return n.indexOf('.') >= 0 ? '/static/' + n : S(n); }
 function ib(name, cls){
-  return '<span class="ib ' + (cls || '') + '"><img src="' + S(name) + '" alt=""></span>';
+  return '<span class="ib ' + (cls || '') + '"><img src="' + IMG(name) + '" alt=""></span>';
 }
 function bi(name){
   return '<img src="' + S(name) + '" alt="">';
@@ -554,6 +558,17 @@ const state = {
   theme: localStorage.getItem('trexy_theme') || 'ember',
   data: null,
 };
+
+/* fall back to the static icon when an animated one is missing */
+window.addEventListener('error', function(ev){
+  const im = ev.target;
+  if (!im || im.tagName !== 'IMG' || im.dataset.fb) return;
+  if (!/\/static\/gif_\d+\.gif$/.test(im.getAttribute('src') || '')) return;
+  im.dataset.fb = '1';
+  if (im.classList.contains('vchk')) { im.style.display = 'none'; return; }
+  if (im.parentNode && im.parentNode.classList.contains('pico')) { im.src = '/static/fi_crown.svg'; return; }
+  im.src = '/static/fi_user.svg';
+}, true);
 
 function applyTheme(key){
   const t = THEMES[key] || THEMES.ember;
@@ -593,6 +608,7 @@ const REASONS = {
 
 const CREATOR = {name:'KiNG_MN_FF', url:'https://t.me/KiNG_MN_FF'};
 const CHANNEL = {name:'TREXY_CHANNEL', url:'https://t.me/TREXY_CHANNEL'};
+const BOT = {name:'TREXY_self_bot', url:'https://t.me/TREXY_self_bot'};
 
 function toast(msg){
   const t = $('toast');
@@ -720,7 +736,7 @@ const GAMES = {
   meowie:  {t:'بازی میویی',   m:'fi_cat',   d:'روشن و خاموش کردن قابلیت‌های میویی برای هر گروه',
             features:['meowie_pishi_enabled','meowie_fish_enabled'],
             info:['meow_text'], hint:'با فرمان «میو» اجرا می‌شود.'},
-  piu_piu: {t:'پیو پیو',      m:'fi_gun',   d:'شلیک و انتقام در گروه‌ها',
+  piu_piu: {t:'پیو پیو',      m:'gif_06.gif',   d:'شلیک و انتقام در گروه‌ها',
             features:['piu_revenge'], info:['piu_text'],
             hint:'با فرمان «پیو پیو» اجرا می‌شود.'},
   chico:   {t:'بازی چیکو',    m:'fi_chick', d:'پروفیت، کار، درس، ماشین و قاچاق',
@@ -793,6 +809,11 @@ function emptySessions(){
     'هنوز سشنی وصل نشده.<br>از ربات با دستور <b>.پنل</b> اکانتت را وصل کن.</div></div>';
 }
 
+function tgLoginBlock(){
+  return '<button class="btn" style="margin:0 0 12px" onclick="openTg(\'' + BOT.url + '\')">' +
+    '<img src="' + S('fi_megaphone') + '" alt="">ورود به تلگرام · @' + BOT.name + '</button>';
+}
+
 function linksBlock(){
   return '' +
     '<div class="sect"><h4>ارتباط با ما</h4><span></span></div>' +
@@ -835,7 +856,7 @@ function walletCard(){
       '<div class="whead">' +
         '<h5>کیف پول</h5>' +
         '<span class="badge ' + (vip ? 'on' : 'off') + '">' +
-          (vip ? 'اشتراک فعال' : 'بدون اشتراک') + '</span>' +
+          (vip ? '<img class="vskull" src="' + S('fi_skull') + '" alt="">اشتراک فعال' : 'بدون اشتراک') + '</span>' +
       '</div>' +
       '<div class="wbal">' +
         '<img src="' + S('fi_gem') + '" alt="">' +
@@ -881,7 +902,7 @@ function renderHome(){
           esc(faNum(a.diamonds == null ? 0 : a.diamonds)) + '</div>' +
       '</div>' +
       '<div class="plan ' + (vip ? 'vip' : '') + '">' +
-        '<span class="pico"><img src="' + S(vip ? 'fi_crown' : 'fi_user') + '" alt=""></span>' +
+        '<span class="pico"><img src="' + (vip ? '/static/gif_05.gif' : S('fi_user')) + '" alt=""></span>' +
         '<b>' + (vip ? 'کاربر پرمیوم' : 'کاربر عادی') + '</b>' +
         '<i>' + (vip ? esc(sub) + ' اعتبار' : 'اشتراک فعال نیست') + '</i>' +
       '</div>' +
@@ -911,7 +932,7 @@ function renderHome(){
           '<div class="sname">' + esc(se.tg_first_name || '—') + '</div>' +
           '<div class="ssub">' + esc(se.phone || se.tg_username || '—') + '</div>' +
         '</div>' +
-        '<span class="tag">#' + esc(faNum(se.id)) + '</span>' +
+        '<span class="vwrap"><img class="vchk" src="/static/gif_04.gif" alt=""></span><span class="tag">#' + esc(faNum(se.id)) + '</span>' +
       '</div>' +
       '<div class="row">' +
         '<div class="rl">' + ib('fi_trex') +
@@ -992,9 +1013,9 @@ function gameCard(key, g, st){
   return '' +
     '<button class="acc" style="display:block;width:100%;padding:0;text-align:right;' +
       'font-family:inherit;color:var(--ink);cursor:pointer" onclick="openGame(\'' + key + '\')">' +
-      '<img class="ghost" src="' + S(g.m) + '" alt="">' +
+      '<img class="ghost" src="' + IMG(g.m) + '" alt="">' +
       '<div class="acchead" style="pointer-events:none">' +
-        '<span class="illust"><img src="' + S(g.m) + '" alt=""></span>' +
+        '<span class="illust"><img src="' + IMG(g.m) + '" alt=""></span>' +
         '<span class="acctxt">' +
           '<b>' + esc(g.t) +
             '<span class="badge ' + (st.enabled ? 'on' : 'off') + '">' +
@@ -1023,12 +1044,12 @@ function renderGames(){
 
     let html = '' +
       '<div class="back"><button onclick="closeGame()">' + bi('fi_back') + '</button>' +
-        '<h4><img src="' + S(g.m) + '" alt="">' + esc(g.t) + '</h4></div>' +
+        '<h4><img src="' + IMG(g.m) + '" alt="">' + esc(g.t) + '</h4></div>' +
 
       '<div class="ghero">' +
-        '<img class="ghost" src="' + S(g.m) + '" alt="">' +
+        '<img class="ghost" src="' + IMG(g.m) + '" alt="">' +
         '<div class="acchead" style="padding:0;pointer-events:none">' +
-          '<span class="illust"><img src="' + S(g.m) + '" alt=""></span>' +
+          '<span class="illust"><img src="' + IMG(g.m) + '" alt=""></span>' +
           '<span class="acctxt">' +
             '<b>' + esc(g.t) +
               '<span class="badge ' + (st.enabled ? 'on' : 'off') + '">' +
@@ -1180,7 +1201,7 @@ async function load(quiet){
       const dbg = 'initData: ' + initData.length + ' chars · user: ' + (initUser.id || 0) +
         ' · ' + (r.reason || r.error || 'unknown');
       $('view').innerHTML = '<div class="card"><div class="empty">' + ib('fi_lock', 'big') +
-        esc(why) + '<div class="dbg">' + esc(dbg) + '</div></div></div>';
+        esc(why) + tgLoginBlock() + '<div class="dbg">' + esc(dbg) + '</div></div></div>';
       return;
     }
     state.data = r;
@@ -1298,7 +1319,7 @@ function chooseTheme(k){
 setTimeout(() => {
   if (!initData){
     hideSplash();
-    $('view').innerHTML = '<div class="card"><div class="empty">' + ib('fi_phone', 'big') +
+    $('view').innerHTML = tgLoginBlock() + '<div class="card"><div class="empty">' + ib('fi_phone', 'big') +
       'این صفحه باید از داخل تلگرام و از دکمهٔ مینی‌اپ بات باز شود.</div></div>';
   } else {
     load();

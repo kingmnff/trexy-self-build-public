@@ -21,6 +21,23 @@ jobs:
       - name: Syntax check
         run: python -m compileall -q src/KING_SELF && echo "compile OK"
 
+      - name: Shrink animated icons
+        run: |
+          set -e
+          command -v ffmpeg >/dev/null || sudo apt-get install -y -q ffmpeg || true
+          mkdir -p /tmp/gifsrc
+          unzip -q -o assets/TREXY_All_Animated_Icons.zip -d /tmp/gifsrc
+          for pair in emoji_04:gif_04 emoji_05:gif_05 emoji_06:gif_06; do
+            in_name=${pair%%:*}
+            out_name=${pair##*:}
+            src=$(find /tmp/gifsrc -name "${in_name}_512.gif" | head -n 1)
+            test -n "$src"
+            ffmpeg -y -v error -i "$src" \
+              -vf "fps=15,scale=96:96:flags=lanczos,split[a][b];[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" \
+              -loop 0 "src/KING_SELF/webapp/${out_name}.gif"
+          done
+          ls -la src/KING_SELF/webapp/gif_*.gif
+
       - name: Package and publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -29,11 +46,11 @@ jobs:
           gh release delete build-latest --yes --cleanup-tag || true
           if [ -d src/KING_SELF ]; then
             cd src
-            zip -qr ../TREXY_SELF_v1.0.15.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
+            zip -qr ../TREXY_SELF_v1.0.16.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
             cd ..
-            unzip -l TREXY_SELF_v1.0.15.zip | tail -3
-            gh release create build-latest TREXY_SELF_v1.0.15.zip \
-              --title "TREXY SELF v1.0.15" \
+            unzip -l TREXY_SELF_v1.0.16.zip | tail -3
+            gh release create build-latest TREXY_SELF_v1.0.16.zip \
+              --title "TREXY SELF v1.0.16" \
               --notes "نسخهٔ جدید" \
               --latest
           fi
