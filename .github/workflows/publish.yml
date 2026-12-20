@@ -2,7 +2,7 @@ name: publish
 
 on:
   push:
-    branches: [work14]
+    branches: [work15]
   workflow_dispatch:
 
 permissions:
@@ -21,29 +21,32 @@ jobs:
       - name: Syntax check
         run: python -m compileall -q src/KING_SELF && echo "compile OK"
 
-      - name: Build small animated icons
+      - name: Build web icons from the pack
         run: |
           set -e
-          command -v ffmpeg >/dev/null || sudo apt-get install -y -q ffmpeg
-          rm -rf /tmp/gifsrc && mkdir -p /tmp/gifsrc/old /tmp/gifsrc/new
-          unzip -q -o assets/icons_old.txt -d /tmp/gifsrc/old
-          unzip -q -o assets/newpack.txt -d /tmp/gifsrc/new
+          command -v pngquant >/dev/null || sudo apt-get install -y -q pngquant
+          command -v convert >/dev/null || sudo apt-get install -y -q imagemagick
+          rm -rf /tmp/pack && mkdir -p /tmp/pack
+          unzip -q -o assets/website_icon_pack.txt 'assets/*' -d /tmp/pack
           conv() {
-            src=$(find "$1" -name "$2" | head -n 1)
-            test -n "$src"
-            ffmpeg -y -v error -i "$src" \
-              -vf "setpts=2.0*PTS,fps=15,scale=96:96:flags=lanczos,format=rgba,split[a][b];[a]palettegen=max_colors=64:reserve_transparent=1[p];[b][p]paletteuse=alpha_threshold=128:dither=none" \
-              -loop 0 "src/KING_SELF/webapp/$3"
+            src="/tmp/pack/assets/$1"
+            out="src/KING_SELF/webapp/$2"
+            test -f "$src"
+            convert "$src" -resize 128x128 -strip "/tmp/icon_one.png"
+            pngquant --force --quality=55-90 --speed 1 -o "$out" "/tmp/icon_one.png" \
+              || cp "/tmp/icon_one.png" "$out"
           }
-          conv /tmp/gifsrc/old emoji_02_512.gif gif_02.gif
-          conv /tmp/gifsrc/old emoji_03_512.gif gif_03.gif
-          conv /tmp/gifsrc/old emoji_04_512.gif gif_04.gif
-          conv /tmp/gifsrc/old emoji_05_512.gif gif_05.gif
-          conv /tmp/gifsrc/old emoji_06_512.gif gif_06.gif
-          conv /tmp/gifsrc/new AgADLyAAAjgkiVE.gif gif_tr.gif
-          conv /tmp/gifsrc/new AgADrR8AAp0HsVE.gif gif_frog.gif
-          conv /tmp/gifsrc/new AgADcSIAAiOUiVE.gif gif_doll.gif
-          ls -la src/KING_SELF/webapp/*.gif
+          conv royal-crown.png pk_crown.png
+          conv game-controller.png pk_games.png
+          conv padlock.png pk_lock.png
+          conv grim-reaper.png pk_skull.png
+          conv grim-reaper-angel.png pk_angel.png
+          conv blue-diamond.png pk_diamond.png
+          conv red-diamond.png pk_diamond_red.png
+          conv purple-demon-cat.png pk_cat.png
+          ls -la src/KING_SELF/webapp/pk_*.png
+          # the Fluent (fi_*) icons are replaced by the pack + Phosphor, keep the ZIP light
+          rm -f src/KING_SELF/webapp/fi_*.svg
 
       - name: Package and publish
         env:
@@ -53,11 +56,11 @@ jobs:
           gh release delete build-latest --yes --cleanup-tag || true
           if [ -d src/KING_SELF ]; then
             cd src
-            zip -qr ../TREXY_SELF_v1.0.17.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
+            zip -qr ../TREXY_SELF_v1.0.18.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
             cd ..
-            unzip -l TREXY_SELF_v1.0.17.zip | tail -3
-            gh release create build-latest TREXY_SELF_v1.0.17.zip \
-              --title "TREXY SELF v1.0.17" \
+            unzip -l TREXY_SELF_v1.0.18.zip | tail -3
+            gh release create build-latest TREXY_SELF_v1.0.18.zip \
+              --title "TREXY SELF v1.0.18" \
               --notes "نسخهٔ جدید" \
               --latest
           fi

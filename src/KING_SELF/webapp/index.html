@@ -399,22 +399,25 @@
     border:2px solid rgba(255,255,255,.12);border-top-color:var(--a1);
     animation:spin .8s linear infinite}
 
-  /* ---------- animated GIF icons: no CSS motion, bigger display, no box behind them ---------- */
-  img[src$=".gif"]{animation:none!important;filter:none!important}
+  /* ---------- static icon pack (PNG) + line glyphs (SVG): no box, no filters ---------- */
+  img[src$=".png"], img[src*="/e_"]{animation:none!important;filter:none!important}
+  img[src*="/ph_"], img[src*="/n_"]{filter:brightness(0) invert(1)!important;opacity:.92}
   img.ghost{display:none!important}
-  .illust:has(> img[src$=".gif"]){width:auto;height:auto;flex:0 0 auto;background:none;border:0;box-shadow:none;padding:0}
-  .ib:has(> img[src$=".gif"]){width:62px;height:62px;flex-basis:62px;filter:none}
-  .ib:has(> img[src$=".gif"])::before{display:none}
-  .ib:has(> img[src$=".gif"]) img{width:58px;height:58px}
-  .ib.sm:has(> img[src$=".gif"]){width:50px;height:50px;flex-basis:50px}
-  .ib.sm:has(> img[src$=".gif"]) img{width:44px;height:44px}
-  .ib.big:has(> img[src$=".gif"]){width:78px;height:78px;flex-basis:78px}
-  .ib.big:has(> img[src$=".gif"]) img{width:72px;height:72px}
-  .illust img[src$=".gif"]{width:58px;height:58px}
-  .nb img[src$=".gif"]{width:34px;height:34px}
-  .plan .pico img[src$=".gif"]{width:34px;height:34px}
-  .linkrow .ib:has(> img[src$=".gif"]){width:54px;height:54px;flex-basis:54px}
-  .linkrow .ib:has(> img[src$=".gif"]) img{width:48px;height:48px}
+  .illust:has(> img[src$=".png"]),.illust:has(> img[src*="/e_"]){width:auto;height:auto;flex:0 0 auto;
+    background:none;border:0;box-shadow:none;padding:0}
+  .ib:has(> img[src$=".png"]),.ib:has(> img[src*="/e_"]){width:64px;height:64px;flex-basis:64px;filter:none}
+  .ib:has(> img[src$=".png"])::before,.ib:has(> img[src*="/e_"])::before{display:none}
+  .ib:has(> img[src$=".png"]) img,.ib:has(> img[src*="/e_"]) img{width:58px;height:58px}
+  .ib.sm:has(> img[src$=".png"]),.ib.sm:has(> img[src*="/e_"]){width:48px;height:48px;flex-basis:48px}
+  .ib.sm:has(> img[src$=".png"]) img,.ib.sm:has(> img[src*="/e_"]) img{width:42px;height:42px}
+  .ib.big:has(> img[src$=".png"]),.ib.big:has(> img[src*="/e_"]){width:84px;height:84px;flex-basis:84px}
+  .ib.big:has(> img[src$=".png"]) img,.ib.big:has(> img[src*="/e_"]) img{width:76px;height:76px}
+  .illust img[src$=".png"],.illust img[src*="/e_"]{width:58px;height:58px}
+  .nb img[src$=".png"],.nb img[src*="/e_"]{width:32px;height:32px}
+  .nb .nw img[src*="/ph_"]{width:25px;height:25px}
+  .plan .pico img[src$=".png"]{width:30px;height:30px}
+  .linkrow .ib:has(> img[src$=".png"]){width:52px;height:52px;flex-basis:52px}
+  .linkrow .ib:has(> img[src$=".png"]) img{width:46px;height:46px}
   .gate{display:grid;justify-items:center;align-content:center;gap:14px;text-align:center;padding:6vh 8px 40px;min-height:64vh}
   .gate .btn{width:100%;max-width:300px;flex:none}
   .gmsg{color:var(--muted);font-size:12.5px;line-height:1.9;max-width:320px}
@@ -485,7 +488,7 @@
   <div class="top">
     <div class="brand">TREXY <b>SELF</b></div>
     <button class="iconbtn" onclick="openTheme()" aria-label="رنگ ربات">
-      <img src="/static/fi_palette.svg" alt="">
+      <img src="/static/ph_palette.svg" alt="">
     </button>
   </div>
   <div id="view"></div>
@@ -494,13 +497,13 @@
 <nav class="nav">
   <div class="navin">
     <button class="nb on" data-tab="home" onclick="setTab('home')">
-      <span class="nw"><img src="/static/fi_house.svg" alt=""></span>خانه</button>
+      <span class="nw"><img src="/static/ph_house.svg" alt=""></span>خانه</button>
     <button class="nb" data-tab="features" onclick="setTab('features')">
-      <span class="nw"><img src="/static/fi_sparkles.svg" alt=""></span>قابلیت‌ها</button>
+      <span class="nw"><img src="/static/ph_sparkle.svg" alt=""></span>قابلیت‌ها</button>
     <button class="nb" data-tab="games" onclick="setTab('games')">
-      <span class="nw"><img src="/static/gif_02.gif" alt=""></span>بازی‌ها</button>
+      <span class="nw"><img src="/static/pk_games.png" alt=""></span>بازی‌ها</button>
     <button class="nb" data-tab="account" onclick="setTab('account')">
-      <span class="nw"><img src="/static/fi_user.svg" alt=""></span>حساب</button>
+      <span class="nw"><img src="/static/ph_user.svg" alt=""></span>حساب</button>
   </div>
 </nav>
 
@@ -541,10 +544,37 @@ const initUser = unsafe.user || {};
 })();
 
 /* ------------------------------------------------------------------ icons */
-const S = (n) => '/static/' + n + '.svg';
-function IMG(n){ return n.indexOf('.') >= 0 ? '/static/' + n : S(n); }
+/* the pack icons are small static PNGs; line glyphs come from Phosphor */
+const PACK = ['pk_crown','pk_games','pk_lock','pk_skull','pk_angel','pk_diamond',
+              'pk_diamond_red','pk_cat'];
+const ALIAS = {
+  'fi_house':'ph_house', 'fi_sparkles':'ph_sparkle', 'fi_user':'ph_user',
+  'fi_palette':'ph_palette', 'fi_megaphone':'ph_megaphone', 'fi_back':'ph_back',
+  'fi_close':'ph_close', 'fi_online':'ph_power', 'fi_dizzy':'ph_sparkle',
+  'fi_clock':'ph_clock', 'fi_chat':'ph_chat', 'fi_bone':'ph_bone',
+  'fi_save':'ph_download', 'fi_eye':'ph_eye', 'fi_bomb':'ph_crosshair',
+  'fi_heart':'ph_heart', 'fi_briefcase':'ph_briefcase', 'fi_books':'ph_book',
+  'fi_car':'ph_car', 'fi_package':'ph_package', 'fi_chart':'ph_chart',
+  'fi_fish':'ph_fish', 'fi_phone':'ph_usercircle',
+  'fi_crown':'pk_crown', 'fi_ring':'pk_crown', 'fi_gem':'pk_diamond',
+  'fi_skull':'pk_skull', 'fi_lock':'pk_lock', 'fi_cat':'pk_cat',
+  'fi_creator':'pk_angel', 'fi_robot':'pk_angel', 'fi_video_game':'pk_games',
+  'fi_trex':'e_trex', 'fi_chick':'e_chick', 'fi_gun':'e_gun', 'fi_hit2':'e_dart',
+  'gif_tr.gif':'e_trex', 'gif_02.gif':'pk_games', 'gif_03.gif':'pk_cat',
+  'gif_04.gif':'ph_check', 'gif_05.gif':'pk_crown', 'gif_06.gif':'e_gun',
+  'gif_frog.gif':'pk_angel', 'gif_doll.gif':'pk_lock',
+};
+function S(n){
+  const name = ALIAS[n] || n;
+  if (name.indexOf('.') >= 0) return '/static/' + name;
+  if (PACK.indexOf(name) >= 0) return '/static/' + name + '.png';
+  return '/static/' + name + '.svg';
+}
+function IMG(n){ return S(n); }
 function ib(name, cls){
-  return '<span class="ib ' + (cls || '') + '"><img src="' + IMG(name) + '" alt=""></span>';
+  const src = S(name);
+  const line = /\/ph_|\/n_/.test(src) ? ' line' : '';
+  return '<span class="ib ' + (cls || '') + line + '"><img src="' + src + '" alt=""></span>';
 }
 function bi(name){
   return '<img src="' + S(name) + '" alt="">';
@@ -579,15 +609,18 @@ const state = {
   data: null,
 };
 
-/* fall back to the static icon when an animated one is missing */
+/* fall back to a line glyph when a pack icon is missing */
 window.addEventListener('error', function(ev){
   const im = ev.target;
   if (!im || im.tagName !== 'IMG' || im.dataset.fb) return;
-  if (!/\/static\/gif_[a-z0-9]+\.gif$/.test(im.getAttribute('src') || '')) return;
+  const src = im.getAttribute('src') || '';
+  if (!/\/static\/(gif_|pk_)/.test(src)) return;
   im.dataset.fb = '1';
-  if (im.classList.contains('vchk')) { im.style.display = 'none'; return; }
-  if (im.parentNode && im.parentNode.classList.contains('pico')) { im.src = '/static/fi_crown.svg'; return; }
-  im.src = '/static/fi_user.svg';
+  if (im.classList.contains('vchk')) { im.src = '/static/ph_check.svg'; return; }
+  if (im.parentNode && im.parentNode.classList.contains('pico')) {
+    im.src = '/static/ph_star.svg'; return;
+  }
+  im.src = '/static/ph_sparkle.svg';
 }, true);
 
 function applyTheme(key){
@@ -922,7 +955,7 @@ function renderHome(){
           esc(faNum(a.diamonds == null ? 0 : a.diamonds)) + '</div>' +
       '</div>' +
       '<div class="plan ' + (vip ? 'vip' : '') + '">' +
-        '<span class="pico"><img src="' + (vip ? '/static/gif_05.gif' : S('fi_user')) + '" alt=""></span>' +
+        '<span class="pico"><img src="' + (vip ? S('pk_crown') : S('fi_user')) + '" alt=""></span>' +
         '<b>' + (vip ? 'کاربر پرمیوم' : 'کاربر عادی') + '</b>' +
         '<i>' + (vip ? '<img class="vskull" src="' + S('fi_skull') + '" alt="">' + esc(sub) + ' اعتبار' : 'اشتراک فعال نیست') + '</i>' +
       '</div>' +
@@ -952,7 +985,7 @@ function renderHome(){
           '<div class="sname">' + esc(se.tg_first_name || '—') + '</div>' +
           '<div class="ssub">' + esc(se.phone || se.tg_username || '—') + '</div>' +
         '</div>' +
-        '<span class="vwrap"><img class="vchk" src="/static/gif_04.gif" alt=""></span><span class="tag">#' + esc(faNum(se.id)) + '</span>' +
+        '<span class="vwrap"><img class="vchk" src="/static/ph_check.svg" alt=""></span><span class="tag">#' + esc(faNum(se.id)) + '</span>' +
       '</div>' +
       '<div class="row">' +
         '<div class="rl">' + ib('gif_tr.gif') +
@@ -1146,7 +1179,7 @@ function renderAccount(){
       '<div class="rv">' + esc(r[1]) + '</div></div>'
     )).join('') + '</div>' +
     '<div class="card"><button class="btn ghost" onclick="disconnectApp()">' +
-      '<img src="/static/gif_doll.gif" alt="">قطع اتصال</button></div>' +
+      '<img src="' + S('pk_lock') + '" alt="">قطع اتصال</button></div>' +
     '<div class="card"><button class="btn" onclick="openTheme()">' +
       '<img src="' + S('fi_palette') + '" alt="">رنگ ربات</button></div>' +
     linksBlock();
