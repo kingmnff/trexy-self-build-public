@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080f">
+<meta name="robots" content="noindex, nofollow">
+<title>پنل مدیریت فروشگاه</title>
+<link rel="preload" href="/shop/a/vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/shop/a/app.css">
+<link rel="stylesheet" href="/shop/a/admin.css">
+</head>
+<body class="admin">
+<div class="veil" aria-hidden="true"></div>
+
+<div class="a-shell">
+
+  <section class="a-login" id="loginView">
+    <div class="a-card">
+      <div class="brand-mark" style="margin:0 auto 14px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M12 3c3.2 3 5 5.4 5 8a5 5 0 0 1-10 0c0-1.4.5-2.6 1.4-3.7"/>
+          <circle cx="12" cy="17" r="3.5"/>
+        </svg>
+      </div>
+      <h1>پنل مدیریت</h1>
+      <p>ورود با اکانت ادمین تلگرام، یا رمز پنل.</p>
+      <div class="field">
+        <label for="pwd">رمز پنل</label>
+        <input id="pwd" type="password" autocomplete="current-password" placeholder="اگر با تلگرام باز کرده‌ای لازم نیست">
+      </div>
+      <button class="btn btn-primary" id="loginBtn" type="button" style="width:100%">ورود</button>
+      <div class="a-hint" id="loginHint"></div>
+    </div>
+  </section>
+
+  <section id="panelView" hidden>
+    <header class="a-bar">
+      <div class="a-bar-in">
+        <b>پنل کانتر شاپ</b>
+        <div class="a-tabs" id="tabs">
+          <button type="button" data-tab="dash" class="on">داشبورد</button>
+          <button type="button" data-tab="items">محصولات</button>
+          <button type="button" data-tab="cats">دسته‌ها</button>
+          <button type="button" data-tab="orders">سفارش‌ها</button>
+          <button type="button" data-tab="coupons">تخفیف‌ها</button>
+          <button type="button" data-tab="settings">تنظیمات</button>
+        </div>
+        <div class="a-bar-actions">
+          <a class="btn btn-ghost" href="/shop/" style="height:36px;padding:0 12px;font-size:12px">فروشگاه</a>
+          <button class="btn btn-ghost" id="logoutBtn" type="button" style="height:36px;padding:0 12px;font-size:12px">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="a-main" id="aMain"></main>
+  </section>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<div class="sheet" id="sheet" hidden><div class="sheet-card" id="sheetCard"></div></div>
+
+<script src="/shop/a/admin.js"></script>
+</body>
+</html>

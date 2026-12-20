@@ -25,6 +25,7 @@ import hmac
 import json
 import mimetypes
 import os
+import shop as shop_app
 import sqlite3
 import time
 from pathlib import Path
@@ -608,21 +609,58 @@ def _serve(start_response, name: str):
     return _respond(start_response, "200 OK", target.read_bytes(), ctype)
 
 
+def _serve_shop(start_response, name: str):
+    found = shop_app.static_file(name)
+    if not found:
+        return _respond(start_response, "404 Not Found", b"not found", "text/plain; charset=utf-8")
+    body, ctype = found
+    return _respond(start_response, "200 OK", body, ctype)
+
+
+def _serve_shop_page(start_response, path: str, host: str):
+    body, status = shop_app.page(path, host)
+    return _respond(start_response, status, body, "text/html; charset=utf-8")
+
+
+shop_app.configure(auth=_auth, admin_id=_admin_id, env=_env)
+
+
 def application(environ, start_response):
     method = (environ.get("REQUEST_METHOD") or "GET").upper()
     path = urlparse(environ.get("PATH_INFO") or "/").path or "/"
+    host = (environ.get("HTTP_HOST") or "").split(":")[0]
 
     if method == "GET":
+        if path.startswith("/shop/a/"):
+            name = path.split("/shop/a/", 1)[-1]
+            if "/" not in name and not name.startswith("."):
+                return _serve_shop(start_response, name)
+            return _respond(start_response, "404 Not Found", b"not found", "text/plain; charset=utf-8")
+        if path == "/robots.txt":
+            return _respond(start_response, "200 OK", shop_app.robots(host).encode("utf-8"),
+                            "text/plain; charset=utf-8")
+        if path == "/sitemap.xml":
+            return _respond(start_response, "200 OK", shop_app.sitemap(host).encode("utf-8"),
+                            "application/xml; charset=utf-8")
+        # دامنهٔ فروشگاه (SHOP_HOSTS در .env) در مسیر «/» خودِ فروشگاه را می‌گیرد
+        if path == "/" and shop_app.shop_host(host):
+            return _serve_shop_page(start_response, "/shop/", host)
         if path in ("/", "/index.html"):
             return _serve(start_response, "index.html")
+        if path == "/shop" or path.startswith("/shop/"):
+            return _serve_shop_page(start_response, path, host)
+        if path == "/admin" or path.startswith("/admin/"):
+            return _serve_shop(start_response, "admin.html")
         if path.startswith("/static/"):
             name = path.split("/static/", 1)[-1]
             if "/" not in name and not name.startswith("."):
                 return _serve(start_response, name)
         return _respond(start_response, "404 Not Found", b"not found", "text/plain; charset=utf-8")
 
-    handler = API.get(path)
-    if method == "POST" and handler:
+    if method == "POST":
+        handler = API.get(path)
+        if not handler and not shop_app.handles(path):
+            return _respond(start_response, "404 Not Found", b"not found", "text/plain; charset=utf-8")
         try:
             length = int(environ.get("CONTENT_LENGTH") or 0)
             raw = environ["wsgi.input"].read(min(length, 65536)) if length else b""
@@ -632,7 +670,10 @@ def application(environ, start_response):
         except Exception:
             return _json(start_response, {"ok": False, "error": "bad_request"}, 400)
         try:
-            data, code = handler(body)
+            if handler:
+                data, code = handler(body)
+            else:
+                data, code = shop_app.handle(path, body)
         except Exception as e:  # never leak a traceback to the page
             data, code = {"ok": False, "error": str(e)}, 500
         return _json(start_response, data, code)

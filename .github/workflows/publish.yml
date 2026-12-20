@@ -75,6 +75,9 @@ jobs:
           # the Fluent (fi_*) icons are replaced by the packs + Phosphor, keep the ZIP light
           rm -f src/KING_SELF/webapp/fi_*.svg
 
+      - name: Standalone shop ZIP (بدون ربات)
+        run: python tools/build_shop.py
+
       - name: Package and publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,3 +94,4 @@ jobs:
               --notes "نسخهٔ جدید" \
               --latest
           fi
+          gh release upload build-latest COUNTER_SHOP.zip --clobber
