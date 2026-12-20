@@ -2,7 +2,7 @@ name: publish
 
 on:
   push:
-    branches: [work15]
+    branches: [work16]
   workflow_dispatch:
 
 permissions:
@@ -21,31 +21,58 @@ jobs:
       - name: Syntax check
         run: python -m compileall -q src/KING_SELF && echo "compile OK"
 
-      - name: Build web icons from the pack
+      - name: Build web icons from the packs
         run: |
           set -e
           command -v pngquant >/dev/null || sudo apt-get install -y -q pngquant
           command -v convert >/dev/null || sudo apt-get install -y -q imagemagick
-          rm -rf /tmp/pack && mkdir -p /tmp/pack
-          unzip -q -o assets/website_icon_pack.txt 'assets/*' -d /tmp/pack
+          rm -rf /tmp/p1 /tmp/p2 && mkdir -p /tmp/p1 /tmp/p2
+          unzip -q -o assets/website_icon_pack.txt 'assets/*' -d /tmp/p1
+          unzip -q -o assets/website_icon_pack_2.txt 'assets/*' -d /tmp/p2
           conv() {
-            src="/tmp/pack/assets/$1"
+            src="$1"
             out="src/KING_SELF/webapp/$2"
             test -f "$src"
-            convert "$src" -resize 128x128 -strip "/tmp/icon_one.png"
+            convert "$src" -resize 160x160 -strip "/tmp/icon_one.png"
             pngquant --force --quality=55-90 --speed 1 -o "$out" "/tmp/icon_one.png" \
               || cp "/tmp/icon_one.png" "$out"
           }
-          conv royal-crown.png pk_crown.png
-          conv game-controller.png pk_games.png
-          conv padlock.png pk_lock.png
-          conv grim-reaper.png pk_skull.png
-          conv grim-reaper-angel.png pk_angel.png
-          conv blue-diamond.png pk_diamond.png
-          conv red-diamond.png pk_diamond_red.png
-          conv purple-demon-cat.png pk_cat.png
-          ls -la src/KING_SELF/webapp/pk_*.png
-          # the Fluent (fi_*) icons are replaced by the pack + Phosphor, keep the ZIP light
+          # pack 1: crown, lock, reaper, diamonds and the coloured cats
+          conv /tmp/p1/assets/royal-crown.png pk_crown.png
+          conv /tmp/p1/assets/game-controller.png pk_games.png
+          conv /tmp/p1/assets/padlock.png pk_lock.png
+          conv /tmp/p1/assets/grim-reaper.png pk_skull.png
+          conv /tmp/p1/assets/grim-reaper-angel.png pk_angel.png
+          conv /tmp/p1/assets/blue-diamond.png pk_diamond.png
+          conv /tmp/p1/assets/red-diamond.png pk_diamond_red.png
+          conv /tmp/p1/assets/purple-demon-cat.png pk_cat.png
+          conv /tmp/p1/assets/dark-cat.png pk_cat_dark.png
+          conv /tmp/p1/assets/blue-demon-cat.png pk_cat_blue.png
+          conv /tmp/p1/assets/fire-demon-cat.png pk_cat_fire.png
+          conv /tmp/p1/assets/green-demon-cat.png pk_cat_green.png
+          conv /tmp/p1/assets/bitcoin-demon-cat.png pk_cat_bitcoin.png
+          conv /tmp/p1/assets/white-demon-cat.png pk_cat_white.png
+          conv /tmp/p1/assets/crowned-skull.png pk_crowned.png
+          # pack 2: girl, chain, developer, download, verified badge, cross, money, dolls
+          conv /tmp/p2/assets/download.png pk2_dl.png
+          conv /tmp/p2/assets/cross-mark.png pk2_x.png
+          conv /tmp/p2/assets/red-star.png pk2_star_red.png
+          conv /tmp/p2/assets/yellow-star.png pk2_star_yellow.png
+          conv /tmp/p2/assets/spider-man.png pk2_spider.png
+          conv /tmp/p2/assets/chain-link.png pk2_chain.png
+          conv /tmp/p2/assets/warning.png pk2_warn.png
+          conv /tmp/p2/assets/developer-avatar.png pk2_dev.png
+          conv /tmp/p2/assets/hs-logo.png pk2_hs.png
+          conv /tmp/p2/assets/anime-character.png pk2_girl.png
+          conv /tmp/p2/assets/gamepad.png pk2_pad.png
+          conv /tmp/p2/assets/broken-gamepad.png pk2_pad_broken.png
+          conv /tmp/p2/assets/toman.png pk2_toman.png
+          conv /tmp/p2/assets/dollar.png pk2_dollar.png
+          conv /tmp/p2/assets/green-t-rex.png pk2_trex_green.png
+          conv /tmp/p2/assets/gamepad-character.png pk2_doll.png
+          conv /tmp/p2/assets/verified-badge.png pk2_check.png
+          ls -la src/KING_SELF/webapp/pk_*.png src/KING_SELF/webapp/pk2_*.png
+          # the Fluent (fi_*) icons are replaced by the packs + Phosphor, keep the ZIP light
           rm -f src/KING_SELF/webapp/fi_*.svg
 
       - name: Package and publish
@@ -56,11 +83,11 @@ jobs:
           gh release delete build-latest --yes --cleanup-tag || true
           if [ -d src/KING_SELF ]; then
             cd src
-            zip -qr ../TREXY_SELF_v1.0.18.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
+            zip -qr ../TREXY_SELF_v1.0.19.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
             cd ..
-            unzip -l TREXY_SELF_v1.0.18.zip | tail -3
-            gh release create build-latest TREXY_SELF_v1.0.18.zip \
-              --title "TREXY SELF v1.0.18" \
+            unzip -l TREXY_SELF_v1.0.19.zip | tail -3
+            gh release create build-latest TREXY_SELF_v1.0.19.zip \
+              --title "TREXY SELF v1.0.19" \
               --notes "نسخهٔ جدید" \
               --latest
           fi

@@ -239,6 +239,15 @@
   .wbal span{font-size:12px;color:var(--muted)}
   .wsub{position:relative;margin:8px 0 0;font-size:12px;color:var(--muted)}
   .wbtns{position:relative;display:flex;gap:10px;margin-top:14px}
+  /* ---------- diamond transfer ---------- */
+  .trow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);margin-bottom:10px}
+  .trow img{width:34px;height:34px;object-fit:contain;flex:0 0 34px}
+  .trow input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);
+    font-family:inherit;font-size:13px;font-weight:700;text-align:right}
+  .trow input::placeholder{color:var(--muted);font-weight:600}
+  .tfee{font-size:11.5px;color:var(--muted);margin:2px 4px 4px;line-height:1.7}
+  .btn .rot{transform:rotate(180deg)}
   .btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
     padding:12px 14px;border-radius:16px;border:1px solid var(--line);cursor:pointer;
     font-family:inherit;font-size:13px;font-weight:800;color:#fff;
@@ -405,19 +414,19 @@
   img.ghost{display:none!important}
   .illust:has(> img[src$=".png"]),.illust:has(> img[src*="/e_"]){width:auto;height:auto;flex:0 0 auto;
     background:none;border:0;box-shadow:none;padding:0}
-  .ib:has(> img[src$=".png"]),.ib:has(> img[src*="/e_"]){width:64px;height:64px;flex-basis:64px;filter:none}
+  .ib:has(> img[src$=".png"]),.ib:has(> img[src*="/e_"]){width:76px;height:76px;flex-basis:76px;filter:none}
   .ib:has(> img[src$=".png"])::before,.ib:has(> img[src*="/e_"])::before{display:none}
-  .ib:has(> img[src$=".png"]) img,.ib:has(> img[src*="/e_"]) img{width:58px;height:58px}
-  .ib.sm:has(> img[src$=".png"]),.ib.sm:has(> img[src*="/e_"]){width:48px;height:48px;flex-basis:48px}
-  .ib.sm:has(> img[src$=".png"]) img,.ib.sm:has(> img[src*="/e_"]) img{width:42px;height:42px}
-  .ib.big:has(> img[src$=".png"]),.ib.big:has(> img[src*="/e_"]){width:84px;height:84px;flex-basis:84px}
-  .ib.big:has(> img[src$=".png"]) img,.ib.big:has(> img[src*="/e_"]) img{width:76px;height:76px}
-  .illust img[src$=".png"],.illust img[src*="/e_"]{width:58px;height:58px}
-  .nb img[src$=".png"],.nb img[src*="/e_"]{width:32px;height:32px}
+  .ib:has(> img[src$=".png"]) img,.ib:has(> img[src*="/e_"]) img{width:70px;height:70px}
+  .ib.sm:has(> img[src$=".png"]),.ib.sm:has(> img[src*="/e_"]){width:58px;height:58px;flex-basis:58px}
+  .ib.sm:has(> img[src$=".png"]) img,.ib.sm:has(> img[src*="/e_"]) img{width:52px;height:52px}
+  .ib.big:has(> img[src$=".png"]),.ib.big:has(> img[src*="/e_"]){width:100px;height:100px;flex-basis:100px}
+  .ib.big:has(> img[src$=".png"]) img,.ib.big:has(> img[src*="/e_"]) img{width:92px;height:92px}
+  .illust img[src$=".png"],.illust img[src*="/e_"]{width:68px;height:68px}
+  .nb img[src$=".png"],.nb img[src*="/e_"]{width:38px;height:38px}
   .nb .nw img[src*="/ph_"]{width:25px;height:25px}
-  .plan .pico img[src$=".png"]{width:30px;height:30px}
-  .linkrow .ib:has(> img[src$=".png"]){width:52px;height:52px;flex-basis:52px}
-  .linkrow .ib:has(> img[src$=".png"]) img{width:46px;height:46px}
+  .plan .pico img[src$=".png"]{width:34px;height:34px}
+  .linkrow .ib:has(> img[src$=".png"]){width:60px;height:60px;flex-basis:60px}
+  .linkrow .ib:has(> img[src$=".png"]) img{width:54px;height:54px}
   .gate{display:grid;justify-items:center;align-content:center;gap:14px;text-align:center;padding:6vh 8px 40px;min-height:64vh}
   .gate .btn{width:100%;max-width:300px;flex:none}
   .gmsg{color:var(--muted);font-size:12.5px;line-height:1.9;max-width:320px}
@@ -501,7 +510,7 @@
     <button class="nb" data-tab="features" onclick="setTab('features')">
       <span class="nw"><img src="/static/ph_sparkle.svg" alt=""></span>قابلیت‌ها</button>
     <button class="nb" data-tab="games" onclick="setTab('games')">
-      <span class="nw"><img src="/static/pk_games.png" alt=""></span>بازی‌ها</button>
+      <span class="nw"><img src="/static/pk2_pad.png" alt=""></span>بازی‌ها</button>
     <button class="nb" data-tab="account" onclick="setTab('account')">
       <span class="nw"><img src="/static/ph_user.svg" alt=""></span>حساب</button>
   </div>
@@ -544,9 +553,15 @@ const initUser = unsafe.user || {};
 })();
 
 /* ------------------------------------------------------------------ icons */
-/* the pack icons are small static PNGs; line glyphs come from Phosphor */
-const PACK = ['pk_crown','pk_games','pk_lock','pk_skull','pk_angel','pk_diamond',
-              'pk_diamond_red','pk_cat'];
+/* the packs are served as small static PNGs; line glyphs come from Phosphor */
+const THEME_CAT = {
+  ember:'pk_cat_fire', violet:'pk_cat', mint:'pk_cat_green', sky:'pk_cat_blue',
+  sunset:'pk_cat_fire', rose:'pk_cat', gold:'pk_cat_bitcoin', mono:'pk_cat_white',
+};
+const THEME_GEM = {
+  ember:'pk_diamond_red', violet:'pk_diamond', mint:'pk_diamond', sky:'pk_diamond',
+  sunset:'pk_diamond_red', rose:'pk_diamond_red', gold:'pk_diamond_red', mono:'pk_diamond',
+};
 const ALIAS = {
   'fi_house':'ph_house', 'fi_sparkles':'ph_sparkle', 'fi_user':'ph_user',
   'fi_palette':'ph_palette', 'fi_megaphone':'ph_megaphone', 'fi_back':'ph_back',
@@ -558,16 +573,18 @@ const ALIAS = {
   'fi_fish':'ph_fish', 'fi_phone':'ph_usercircle',
   'fi_crown':'pk_crown', 'fi_ring':'pk_crown', 'fi_gem':'pk_diamond',
   'fi_skull':'pk_skull', 'fi_lock':'pk_lock', 'fi_cat':'pk_cat',
-  'fi_creator':'pk_angel', 'fi_robot':'pk_angel', 'fi_video_game':'pk_games',
-  'fi_trex':'e_trex', 'fi_chick':'e_chick', 'fi_gun':'e_gun', 'fi_hit2':'e_dart',
-  'gif_tr.gif':'e_trex', 'gif_02.gif':'pk_games', 'gif_03.gif':'pk_cat',
-  'gif_04.gif':'ph_check', 'gif_05.gif':'pk_crown', 'gif_06.gif':'e_gun',
-  'gif_frog.gif':'pk_angel', 'gif_doll.gif':'pk_lock',
+  'fi_creator':'pk2_dev', 'fi_robot':'pk2_doll', 'fi_video_game':'pk2_pad',
+  'fi_trex':'pk2_trex_green', 'fi_chick':'e_chick', 'fi_gun':'e_gun', 'fi_hit2':'pk2_girl',
+  'gif_tr.gif':'pk2_trex_green', 'gif_02.gif':'pk2_pad', 'gif_03.gif':'pk_cat',
+  'gif_04.gif':'pk2_check', 'gif_05.gif':'pk_crown', 'gif_06.gif':'e_gun',
+  'gif_frog.gif':'pk2_dev', 'gif_doll.gif':'pk2_doll',
 };
 function S(n){
-  const name = ALIAS[n] || n;
+  let name = ALIAS[n] || n;
+  if (name === 'pk_cat') name = THEME_CAT[state.theme] || 'pk_cat';
+  if (name === 'pk_diamond') name = THEME_GEM[state.theme] || 'pk_diamond';
   if (name.indexOf('.') >= 0) return '/static/' + name;
-  if (PACK.indexOf(name) >= 0) return '/static/' + name + '.png';
+  if (name.indexOf('pk_') === 0 || name.indexOf('pk2_') === 0) return '/static/' + name + '.png';
   return '/static/' + name + '.svg';
 }
 function IMG(n){ return S(n); }
@@ -783,10 +800,10 @@ const GROUPS = [
 ];
 
 const GAMES = {
-  trex:    {t:'بازی تیرکسی',  m:'gif_tr.gif',  d:'غرش و بازی تیرکس در گروه‌ها',
+  trex:    {t:'بازی تیرکسی',  m:'pk2_trex_green',  d:'غرش و بازی تیرکس در گروه‌ها',
             features:[], info:['roar_text'],
             hint:'با فرمان «غرش» در چت‌های وصل‌شده بازی می‌کند.'},
-  meowie:  {t:'بازی میویی',   m:'gif_03.gif',   d:'روشن و خاموش کردن قابلیت‌های میویی برای هر گروه',
+  meowie:  {t:'بازی میویی',   m:'pk_cat',   d:'روشن و خاموش کردن قابلیت‌های میویی برای هر گروه',
             features:['meowie_pishi_enabled','meowie_fish_enabled'],
             info:['meow_text'], hint:'با فرمان «میو» اجرا می‌شود.'},
   piu_piu: {t:'پیو پیو',      m:'gif_06.gif',   d:'شلیک و انتقام در گروه‌ها',
@@ -797,7 +814,7 @@ const GAMES = {
                       'chico_lesson_enabled','chico_machine_enabled','chico_smuggle_enabled',
                       'chico_profit_enabled'],
             info:['chico_love_text'], hint:'با فرمان «پروفیت» اجرا می‌شود.'},
-  catcher: {t:'کچر',          m:'fi_hit2',  d:'شکار هدیه‌ها در چت‌های وصل‌شده',
+  catcher: {t:'کچر',          m:'pk2_girl',  d:'شکار هدیه‌ها در چت‌های وصل‌شده',
             features:[], info:[], hint:'هدیه‌های چت‌های وصل‌شده را شکار می‌کند.'},
 };
 
@@ -871,11 +888,11 @@ function linksBlock(){
   return '' +
     '<div class="sect"><h4>ارتباط با ما</h4><span></span></div>' +
     '<button class="linkrow" onclick="openTg(\'' + CREATOR.url + '\')">' +
-      ib('gif_frog.gif') +
+      ib('pk2_dev') +
       '<span class="lt"><b>سازنده</b><span>@' + CREATOR.name + '</span></span>' +
     '</button>' +
     '<button class="linkrow" onclick="openTg(\'' + CHANNEL.url + '\')">' +
-      ib('fi_megaphone') +
+      ib('pk2_chain') +
       '<span class="lt"><b>کانال ربات</b><span>@' + CHANNEL.name + '</span></span>' +
     '</button>';
 }
@@ -898,6 +915,68 @@ function featureRow(sid, key, value){
     '<button class="sw ' + (value ? 'on' : '') + '" data-f="' + key + '" ' +
       'onclick="toggleFeature(' + sid + ',\'' + key + '\',this)"><i></i></button>' +
   '</div>';
+}
+
+function transferFee(amount){
+  if (!amount || amount < 1) return 0;
+  return amount < 10 ? 1 : Math.ceil(amount * 0.1);
+}
+
+function transferCard(){
+  const a = state.data.account || {};
+  const bal = a.diamonds == null ? 0 : a.diamonds;
+  return '' +
+    '<div class="sect"><h4>انتقال الماس</h4><span>موجودی: ' + esc(faNum(bal)) + '</span></div>' +
+    '<div class="card">' +
+      '<div class="trow"><img src="' + S('ph_usercircle') + '" alt="">' +
+        '<input id="trTo" placeholder="آیدی عددی یا @یوزرنیم" autocomplete="off"></div>' +
+      '<div class="trow"><img src="' + S('pk2_dollar') + '" alt="">' +
+        '<input id="trAmount" type="number" inputmode="numeric" min="1" placeholder="تعداد الماس" ' +
+          'oninput="updateFee()"></div>' +
+      '<div class="tfee" id="trFee">کارمزد: ۱۰٪ — برای زیر ۱۰ الماس، ۱ الماس</div>' +
+      '<div class="btns">' +
+        '<button class="btn" onclick="sendDiamonds()">' +
+          '<img class="rot" src="' + S('pk2_dl') + '" alt="">ارسال الماس</button>' +
+      '</div>' +
+    '</div>';
+}
+
+function updateFee(){
+  const el = document.getElementById('trFee');
+  const inp = document.getElementById('trAmount');
+  if (!el || !inp) return;
+  const amount = parseInt(inp.value || '0', 10);
+  if (!amount || amount < 1) {
+    el.textContent = 'کارمزد: ۱۰٪ — برای زیر ۱۰ الماس، ۱ الماس';
+    return;
+  }
+  const fee = transferFee(amount);
+  el.textContent = 'کارمزد: ' + faNum(fee) + ' · مجموع کسر: ' + faNum(amount + fee);
+}
+
+async function sendDiamonds(){
+  const to = (document.getElementById('trTo') || {}).value || '';
+  const amount = parseInt((document.getElementById('trAmount') || {}).value || '0', 10);
+  if (!to.trim()) { toast('آیدی یا یوزرنیم گیرنده را بنویس'); return; }
+  if (!amount || amount < 1) { toast('تعداد الماس را درست بنویس'); return; }
+  buzz('light');
+  const r = await api('/api/transfer_diamonds', {to: to.trim(), amount: amount});
+  if (!r.ok){
+    const map = {
+      not_found: 'کاربر گیرنده پیدا نشد',
+      self: 'نمی‌شود به خودت منتقل کنی',
+      balance: 'موجودی کافی نیست (با کارمزد)',
+      unsigned: 'انتقال فقط با امضای معتبر تلگرام',
+      amount: 'تعداد نامعتبر است',
+      target: 'گیرنده نامعتبر است',
+    };
+    toast(map[r.error] || 'انتقال انجام نشد');
+    return;
+  }
+  if (state.data && state.data.account) state.data.account.diamonds = r.balance;
+  render();
+  buzz('ok');
+  toast('ارسال شد: ' + faNum(r.amount) + ' الماس · کارمزد ' + faNum(r.fee));
 }
 
 function walletCard(){
@@ -985,10 +1064,10 @@ function renderHome(){
           '<div class="sname">' + esc(se.tg_first_name || '—') + '</div>' +
           '<div class="ssub">' + esc(se.phone || se.tg_username || '—') + '</div>' +
         '</div>' +
-        '<span class="vwrap"><img class="vchk" src="/static/ph_check.svg" alt=""></span><span class="tag">#' + esc(faNum(se.id)) + '</span>' +
+        '<span class="vwrap"><img class="vchk" src="' + S('pk2_check') + '" alt=""></span><span class="tag">#' + esc(faNum(se.id)) + '</span>' +
       '</div>' +
       '<div class="row">' +
-        '<div class="rl">' + ib('gif_tr.gif') +
+        '<div class="rl">' + ib(se.self_enabled ? 'pk2_trex_green' : 'pk2_x') +
           '<div><div class="rt">سلف خودکار</div>' +
           '<div class="rd">' + (se.self_enabled ? 'روشن' : 'خاموش') + '</div></div></div>' +
         '<button class="sw ' + (se.self_enabled ? 'on' : '') + '" ' +
@@ -1174,6 +1253,7 @@ function renderAccount(){
   return '<div class="sect"><h4>حساب کاربری</h4><span>' +
       (d.signed === false ? 'حالت آزمایشی' : 'تأییدشده') + '</span></div>' +
     walletCard() +
+    transferCard() +
     '<div class="card">' + rows.map(r => (
       '<div class="row"><div class="rl"><div class="rt">' + esc(r[0]) + '</div></div>' +
       '<div class="rv">' + esc(r[1]) + '</div></div>'
@@ -1255,7 +1335,7 @@ async function load(quiet){
       const why = REASONS[r.reason] || 'باید از داخل تلگرام باز شود.';
       const dbg = 'initData: ' + initData.length + ' chars · user: ' + (initUser.id || 0) +
         ' · ' + (r.reason || r.error || 'unknown');
-      $('view').innerHTML = '<div class="card"><div class="empty">' + ib('gif_doll.gif', 'big') +
+      $('view').innerHTML = '<div class="card"><div class="empty">' + ib('pk2_doll', 'big') +
         esc(why) + tgLoginBlock() + '<div class="dbg">' + esc(dbg) + '</div></div></div>';
       return;
     }
@@ -1378,7 +1458,7 @@ function chooseTheme(k){
 setTimeout(() => {
   if (!initData){
     hideSplash();
-    $('view').innerHTML = '<div class="gate">' + ib('gif_doll.gif', 'big') + tgLoginBlock() + '<div class="gmsg">' +
+    $('view').innerHTML = '<div class="gate">' + ib('pk2_doll', 'big') + tgLoginBlock() + '<div class="gmsg">' +
       'این صفحه باید از داخل تلگرام و از دکمهٔ مینی‌اپ بات باز شود.</div></div>';
   } else {
     load();
