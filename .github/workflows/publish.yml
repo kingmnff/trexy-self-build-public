@@ -2,7 +2,7 @@ name: publish
 
 on:
   push:
-    branches: [work17]
+    branches: [work18]
   workflow_dispatch:
 
 permissions:
@@ -72,9 +72,6 @@ jobs:
           ls -la src/KING_SELF/webapp/pk_*.png src/KING_SELF/webapp/pk2_*.png
           rm -f src/KING_SELF/webapp/fi_*.svg
 
-      - name: Standalone shop ZIP (بدون ربات)
-        run: python tools/build_shop.py
-
       - name: Package and publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -83,12 +80,11 @@ jobs:
           gh release delete build-latest --yes --cleanup-tag || true
           if [ -d src/KING_SELF ]; then
             cd src
-            zip -qr ../TREXY_SELF_v1.0.21.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
+            zip -qr ../TREXY_SELF_v1.0.22.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
             cd ..
-            unzip -l TREXY_SELF_v1.0.21.zip | tail -3
-            gh release create build-latest TREXY_SELF_v1.0.21.zip \
-              --title "TREXY SELF v1.0.21" \
+            unzip -l TREXY_SELF_v1.0.22.zip | tail -3
+            gh release create build-latest TREXY_SELF_v1.0.22.zip \
+              --title "TREXY SELF v1.0.22" \
               --notes "نسخهٔ جدید" \
               --latest
           fi
-          gh release upload build-latest COUNTER_SHOP.zip --clobber
