@@ -25,11 +25,19 @@ import hmac
 import json
 import mimetypes
 import os
-import shop as shop_app
 import sqlite3
 import time
 from pathlib import Path
 from urllib.parse import parse_qsl, urlparse
+
+# The shop is optional: if its module is missing or broken, the Mini App must
+# still start (a hard import here used to bring the whole site down with 500).
+try:
+    import shop as shop_app
+    SHOP_IMPORT_ERROR = ""
+except Exception as _shop_err:  # pragma: no cover - depends on the host
+    shop_app = None
+    SHOP_IMPORT_ERROR = f"{type(_shop_err).__name__}: {_shop_err}"
 
 BASE = Path(__file__).resolve().parent          # .../KING_SELF
 DB_PATH = BASE / "database" / "trexy_self.db"
@@ -610,6 +618,8 @@ def _serve(start_response, name: str):
 
 
 def _serve_shop(start_response, name: str):
+    if not shop_app:
+        return _respond(start_response, "404 Not Found", b"not found", "text/plain; charset=utf-8")
     found = shop_app.static_file(name)
     if not found:
         return _respond(start_response, "404 Not Found", b"not found", "text/plain; charset=utf-8")
@@ -618,11 +628,34 @@ def _serve_shop(start_response, name: str):
 
 
 def _serve_shop_page(start_response, path: str, host: str):
+    if not shop_app:
+        return _respond(start_response, "404 Not Found", b"not found", "text/plain; charset=utf-8")
     body, status = shop_app.page(path, host)
     return _respond(start_response, status, body, "text/html; charset=utf-8")
 
 
-shop_app.configure(auth=_auth, admin_id=_admin_id, env=_env)
+if shop_app:
+    try:
+        shop_app.configure(auth=_auth, admin_id=_admin_id, env=_env)
+    except Exception as _cfg_err:  # pragma: no cover
+        SHOP_IMPORT_ERROR = f"configure: {type(_cfg_err).__name__}: {_cfg_err}"
+        shop_app = None
+
+
+def _health(start_response):
+    import sys
+    data = {
+        "ok": True,
+        "python": sys.version.split()[0],
+        "app_dir": str(BASE),
+        "index": (WEBAPP_DIR / "index.html").is_file(),
+        "db": DB_PATH.is_file(),
+        "token": bool(_bot_token()),
+        "shop": bool(shop_app),
+        "shop_error": SHOP_IMPORT_ERROR,
+    }
+    raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
+    return _respond(start_response, "200 OK", raw, "application/json; charset=utf-8")
 
 
 def application(environ, start_response):
@@ -631,6 +664,8 @@ def application(environ, start_response):
     host = (environ.get("HTTP_HOST") or "").split(":")[0]
 
     if method == "GET":
+        if path == "/__health":
+            return _health(start_response)
         if path.startswith("/shop/a/"):
             name = path.split("/shop/a/", 1)[-1]
             if "/" not in name and not name.startswith("."):
@@ -638,18 +673,20 @@ def application(environ, start_response):
             return _respond(start_response, "404 Not Found", b"not found", "text/plain; charset=utf-8")
         if path == "/robots.txt":
             return _respond(start_response, "200 OK", shop_app.robots(host).encode("utf-8"),
-                            "text/plain; charset=utf-8")
+                            "text/plain; charset=utf-8") if shop_app else _respond(
+                                start_response, "404 Not Found", b"not found", "text/plain; charset=utf-8")
         if path == "/sitemap.xml":
             return _respond(start_response, "200 OK", shop_app.sitemap(host).encode("utf-8"),
-                            "application/xml; charset=utf-8")
+                            "application/xml; charset=utf-8") if shop_app else _respond(
+                                start_response, "404 Not Found", b"not found", "text/plain; charset=utf-8")
         # دامنهٔ فروشگاه (SHOP_HOSTS در .env) در مسیر «/» خودِ فروشگاه را می‌گیرد
-        if path == "/" and shop_app.shop_host(host):
+        if path == "/" and shop_app and shop_app.shop_host(host):
             return _serve_shop_page(start_response, "/shop/", host)
         if path in ("/", "/index.html"):
             return _serve(start_response, "index.html")
-        if path == "/shop" or path.startswith("/shop/"):
+        if shop_app and (path == "/shop" or path.startswith("/shop/")):
             return _serve_shop_page(start_response, path, host)
-        if path == "/admin" or path.startswith("/admin/"):
+        if shop_app and (path == "/admin" or path.startswith("/admin/")):
             return _serve_shop(start_response, "admin.html")
         if path.startswith("/static/"):
             name = path.split("/static/", 1)[-1]
@@ -659,7 +696,7 @@ def application(environ, start_response):
 
     if method == "POST":
         handler = API.get(path)
-        if not handler and not shop_app.handles(path):
+        if not handler and not (shop_app and shop_app.handles(path)):
             return _respond(start_response, "404 Not Found", b"not found", "text/plain; charset=utf-8")
         try:
             length = int(environ.get("CONTENT_LENGTH") or 0)
