@@ -933,15 +933,34 @@ async def _meowie_fridge_cycle(
                 logger.info(f"fridge: action click fail key={chosen_key} chat={chat_id}")
                 return _done()
             logger.info(f"fridge: pressed «{chosen_key}» chat={chat_id}")
-            await asyncio.sleep(2.0)
-            nxt = await _wait_menu_update(
-                client, chat_id, menu, timeout=10.0, min_buttons=1,
-                require_frags=MEOWIE_RAW_FRAGS + MEOWIE_COOKED_FRAGS + MEOWIE_COOK_FRAGS,
-            )
-            if not nxt:
-                nxt = await _wait_bot_menu(client, chat_id, sent.id, timeout=6.0, min_buttons=1)
-            if nxt:
-                target = nxt
+        else:
+            # Fridge-full menu: five emoji-only buttons in one column, top = highest
+            # priority. There is no text to match, so press the top button.
+            first = None
+            for ri, row in enumerate(menu.buttons or []):
+                for ci, _btn in enumerate(row):
+                    first = (ri, ci)
+                    break
+                if first:
+                    break
+            if not first:
+                logger.info(f"fridge: empty menu chat={chat_id}")
+                return _done()
+            try:
+                await menu.click(first[0], first[1])
+                logger.info(f"fridge: emoji menu, pressed button {first} chat={chat_id}")
+            except Exception as e:
+                logger.info(f"fridge: emoji menu click fail {first}: {e} chat={chat_id}")
+                return _done()
+        await asyncio.sleep(2.0)
+        nxt = await _wait_menu_update(
+            client, chat_id, menu, timeout=10.0, min_buttons=1,
+            require_frags=MEOWIE_RAW_FRAGS + MEOWIE_COOKED_FRAGS + MEOWIE_COOK_FRAGS,
+        )
+        if not nxt:
+            nxt = await _wait_bot_menu(client, chat_id, sent.id, timeout=6.0, min_buttons=1)
+        if nxt:
+            target = nxt
 
         # ---- step 2: fish list — cooked first, else raw (to cook) ----
         picked = _pick_fridge_fish(target)

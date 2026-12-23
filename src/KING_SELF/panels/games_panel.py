@@ -48,8 +48,8 @@ MEOW_TEXTS = ["Meow", "مع", "میو", "میاو"]
 CHICO_LOVE_TEXTS = ["بوس", "ماچ", "بغل", "های", "سلام", "رندوم"]
 
 CATCHER_QUALITIES = [
-    "Divine", "Mystical", "Legendary", "Rare",
-    "Common", "Uncommon", "Cataphract", "SUPREME",
+    "Divine", "CrossVerse", "SUPREME", "Cataphract", "Mystical",
+    "Legendary", "Rare", "Uncommon", "Common",
 ]
 
 
@@ -193,9 +193,10 @@ async def show_game_info(callback: CallbackQuery, game_id: str):
     if game_id == "catcher":
         builder.row(
             InlineKeyboardButton(text="📂 گروه بازی", callback_data="games:catcher_groups"),
-            InlineKeyboardButton(text="💎 کیفیت کاراکتر", callback_data="games:catcher_quality"),
+            InlineKeyboardButton(text="💎 کیفیت ربات اول", callback_data="games:catcher_quality"),
         )
         builder.row(
+            InlineKeyboardButton(text="💠 کیفیت ربات دوم", callback_data="games:catcher_quality2"),
             InlineKeyboardButton(
                 text=("🤖 ربات دوم: 🟢 فعال" if second_on else "🤖 ربات دوم: 🔴 غیرفعال"),
                 callback_data="games:catcher_second_toggle",
@@ -668,22 +669,27 @@ async def handle_games(callback: CallbackQuery):
         await show_game_info(callback, "catcher")
         return
 
-    if data == "games:catcher_quality" or data.startswith("games:cq:"):
+    if (data in ("games:catcher_quality", "games:catcher_quality2")
+            or data.startswith("games:cq:") or data.startswith("games:cq2:")):
         session = await db.get_user_session(user_id)
         if not session:
             await callback.answer("اکانت متصل نیست", show_alert=True)
             return
         import json
         st = await db.get_session_settings(session["id"])
+        # each bot keeps its own list so the two never overwrite each other
+        second = data == "games:catcher_quality2" or data.startswith("games:cq2:")
+        field = "catcher_qualities_second" if second else "catcher_qualities"
         try:
-            quals = json.loads(st.get("catcher_qualities") or "{}")
+            quals = json.loads(st.get(field) or "{}")
         except Exception:
             quals = {}
         for q in CATCHER_QUALITIES:
             if q not in quals:
                 quals[q] = 1
 
-        if data.startswith("games:cq:"):
+        prefix = "games:cq2:" if second else "games:cq:"
+        if data.startswith("games:cq:") or data.startswith("games:cq2:"):
             key = data.split(":", 2)[-1]
             if key == "all_on":
                 quals = {q: 1 for q in CATCHER_QUALITIES}
@@ -692,17 +698,17 @@ async def handle_games(callback: CallbackQuery):
             elif key in CATCHER_QUALITIES:
                 quals[key] = 0 if quals.get(key) else 1
             await db.update_session_settings(
-                session["id"], catcher_qualities=json.dumps(quals, ensure_ascii=False)
+                session["id"], **{field: json.dumps(quals, ensure_ascii=False)}
             )
 
         on_n = sum(1 for q in CATCHER_QUALITIES if quals.get(q))
+        which = "ربات دوم" if second else "ربات اول (مارکت)"
         text = "\n".join([
-            "<b>💎 کیفیت کاراکتر (کچر)</b>",
+            f"<b>💎 کیفیت کاراکتر — {which}</b>",
             "━━━━━━━━━━━━━━━━━━━━",
             f"روشن: <b>{on_n}/{len(CATCHER_QUALITIES)}</b>",
             "",
-            "فقط روی ربات اول (مارکت) اعمال می‌شود؛ ربات دوم کیفیت ندارد و هر اسمی بیاید کچ می‌شود.",
-            "ربات دوم را با دکمهٔ «ربات دوم» می‌توانی روشن یا خاموش کنی.",
+            "هر ربات فهرست کیفیت خودش را دارد و روی دیگری اثر نمی‌گذارد.",
         ])
         builder = InlineKeyboardBuilder()
         row = []
@@ -712,7 +718,7 @@ async def handle_games(callback: CallbackQuery):
             row.append(
                 InlineKeyboardButton(
                     text=label,
-                    callback_data=f"games:cq:{q}",
+                    callback_data=("games:cq2:" if second else "games:cq:") + q,
                     style="success" if on else "danger",
                 )
             )
@@ -722,9 +728,15 @@ async def handle_games(callback: CallbackQuery):
         if row:
             builder.row(*row)
         builder.row(
-            InlineKeyboardButton(text="فعال‌کردن همه", callback_data="games:cq:all_on", style="success"),
-            InlineKeyboardButton(text="خاموش‌کردن همه", callback_data="games:cq:all_off", style="danger"),
+            InlineKeyboardButton(text="فعال‌کردن همه", callback_data=prefix + "all_on",
+                                 style="success"),
+            InlineKeyboardButton(text="خاموش‌کردن همه", callback_data=prefix + "all_off",
+                                 style="danger"),
         )
+        builder.row(InlineKeyboardButton(
+            text=("🔁 کیفیت ربات اول" if second else "🔁 کیفیت ربات دوم"),
+            callback_data=("games:catcher_quality" if second else "games:catcher_quality2")
+        ))
         builder.row(InlineKeyboardButton(text="🔙 بازگشت به کچر", callback_data="games:info:catcher"))
         await edit_callback_message(callback, text, reply_markup=builder.as_markup())
         await callback.answer()

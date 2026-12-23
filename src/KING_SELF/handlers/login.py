@@ -234,9 +234,7 @@ async def code_keypad_handler(callback: CallbackQuery, state: FSMContext):
             reply_markup=code_keypad(code),
         )
         await callback.answer()
-        # Auto-submit at 5 digits (common Telegram code length)
-        if len(code) == 5:
-            await _try_sign_in(callback, state, code)
+        # No auto-submit: Telegram codes can be 5 or 6 digits, so wait for «تأیید».
         return
 
     await callback.answer()

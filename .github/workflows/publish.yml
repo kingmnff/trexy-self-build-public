@@ -2,7 +2,7 @@ name: publish
 
 on:
   push:
-    branches: [work16]
+    branches: [work17]
   workflow_dispatch:
 
 permissions:
@@ -37,7 +37,6 @@ jobs:
             pngquant --force --quality=55-90 --speed 1 -o "$out" "/tmp/icon_one.png" \
               || cp "/tmp/icon_one.png" "$out"
           }
-          # pack 1: crown, lock, reaper, diamonds and the coloured cats
           conv /tmp/p1/assets/royal-crown.png pk_crown.png
           conv /tmp/p1/assets/game-controller.png pk_games.png
           conv /tmp/p1/assets/padlock.png pk_lock.png
@@ -53,7 +52,6 @@ jobs:
           conv /tmp/p1/assets/bitcoin-demon-cat.png pk_cat_bitcoin.png
           conv /tmp/p1/assets/white-demon-cat.png pk_cat_white.png
           conv /tmp/p1/assets/crowned-skull.png pk_crowned.png
-          # pack 2: girl, chain, developer, download, verified badge, cross, money, dolls
           conv /tmp/p2/assets/download.png pk2_dl.png
           conv /tmp/p2/assets/cross-mark.png pk2_x.png
           conv /tmp/p2/assets/red-star.png pk2_star_red.png
@@ -72,7 +70,6 @@ jobs:
           conv /tmp/p2/assets/gamepad-character.png pk2_doll.png
           conv /tmp/p2/assets/verified-badge.png pk2_check.png
           ls -la src/KING_SELF/webapp/pk_*.png src/KING_SELF/webapp/pk2_*.png
-          # the Fluent (fi_*) icons are replaced by the packs + Phosphor, keep the ZIP light
           rm -f src/KING_SELF/webapp/fi_*.svg
 
       - name: Standalone shop ZIP (بدون ربات)
@@ -86,11 +83,11 @@ jobs:
           gh release delete build-latest --yes --cleanup-tag || true
           if [ -d src/KING_SELF ]; then
             cd src
-            zip -qr ../TREXY_SELF_v1.0.19.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
+            zip -qr ../TREXY_SELF_v1.0.20.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
             cd ..
-            unzip -l TREXY_SELF_v1.0.19.zip | tail -3
-            gh release create build-latest TREXY_SELF_v1.0.19.zip \
-              --title "TREXY SELF v1.0.19" \
+            unzip -l TREXY_SELF_v1.0.20.zip | tail -3
+            gh release create build-latest TREXY_SELF_v1.0.20.zip \
+              --title "TREXY SELF v1.0.20" \
               --notes "نسخهٔ جدید" \
               --latest
           fi
