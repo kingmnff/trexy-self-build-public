@@ -52,6 +52,7 @@ class Database:
             ("chico_spouse_enabled", "INTEGER DEFAULT 0"),
             ("chico_love_last", "TEXT DEFAULT '{}'"),
             ("catcher_qualities", "TEXT DEFAULT '{}'"),  # filled with all-on JSON after add if empty
+            ("catcher_qualities_second", "TEXT DEFAULT '{}'"),  # ربات دوم: فیلتر کیفیت جداگانه
             ("catcher_second_bot", "INTEGER DEFAULT 1"),
             ("comment_enabled", "INTEGER DEFAULT 0"),
             ("comment_channel", "TEXT DEFAULT ''"),

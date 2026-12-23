@@ -46,6 +46,34 @@ MARKETPLACE_BOT_USERNAME = "CCT_MARKETPLACE_BOT"
 # Fallback identifier if marketplace times out or says drop not in records
 CATCHER_FALLBACK_BOT = "BikaWaifuCheatBot"
 CATCHER_NOT_IN_RECORDS = "not in my records"
+
+# Rarity is carried by a custom premium emoji at the start of the spawn message.
+# The emoji ids below are the ones the bots use; text fallback still works.
+CATCHER_QUALITY_EMOJI = {
+    5992118726751689956: "Uncommon",
+    5992503079080045418: "Common",
+    5989996325712698543: "Legendary",
+    5992428479793078509: "Common",
+    5992271064946713361: "Rare",
+    5789637072016908593: "Mystical",
+    5888703774054161493: "Divine",
+    5888581964486682522: "Divine",
+    5888713240162083098: "Divine",
+    5888893182111915929: "Divine",
+    5888917311238184442: "Divine",
+    5789724642105106719: "Cataphract",
+    5789533103743574685: "CrossVerse",
+    5805384951859781513: "Mystical",
+    5888666807270645620: "SUPREME",
+}
+# Every quality the catcher switches know about (CrossVerse included)
+CATCHER_ALL_QUALITIES = [
+    "Divine", "CrossVerse", "SUPREME", "Cataphract", "Mystical",
+    "Legendary", "Rare", "Uncommon", "Common",
+]
+# Quality ids of the second bot, kept apart from the marketplace bot
+CATCHER_QUALITY_EMOJI_SECOND = dict(CATCHER_QUALITY_EMOJI)
+
 CATCHER_SPAWN_MARKERS = (
     "A CHARACTER HAS SPAWNED",
     "CHARACTER HAS SPAWNED",
@@ -930,7 +958,7 @@ async def register_handlers_for_session(session_id: int, client):
             return None
         import re
         qualities = [
-            "Cataphract", "SUPREME", "Supreme", "Divine", "Mystical",
+            "CrossVerse", "Cataphract", "SUPREME", "Supreme", "Divine", "Mystical",
             "Legendary", "Uncommon", "Common", "Rare",
         ]
         for ln in (text.splitlines() or [text]):
@@ -945,13 +973,30 @@ async def register_handlers_for_session(session_id: int, client):
                 return "SUPREME" if q.lower() == "supreme" else q
         return None
 
+    def _quality_from_emoji(msg, mapping: dict):
+        """Read the custom-emoji id of the first entity and map it to a quality."""
+        try:
+            entities = getattr(msg, "entities", None) or []
+            for ent in entities:
+                doc_id = getattr(ent, "document_id", None)
+                if doc_id and int(doc_id) in mapping:
+                    return mapping[int(doc_id)]
+            for ent in (getattr(getattr(msg, "photo", None), "entities", None) or []):
+                doc_id = getattr(ent, "document_id", None)
+                if doc_id and int(doc_id) in mapping:
+                    return mapping[int(doc_id)]
+        except Exception as e:
+            logger.debug(f"quality emoji parse: {e}")
+        return None
+
     async def _identify_character_name(client, event_message, use_second_bot: bool = True):
         """ربات اول (مارکت) first; on timeout / not-in-records / no quality → ربات دوم.
         Returns dict {name, quality, source} or None. source: market|fallback
         """
         import asyncio
 
-        async def _try_bot(bot_username: str, wait_seconds: float = 5.0):
+        async def _try_bot(bot_username: str, wait_seconds: float = 5.0, mapping=None):
+            mapping = mapping or CATCHER_QUALITY_EMOJI
             try:
                 bot_ent = await client.get_entity(bot_username)
             except Exception as e:
@@ -982,7 +1027,8 @@ async def register_handlers_for_session(session_id: int, client):
                     if name:
                         if _is_not_in_records(name) or "record" in _normalize_catch_text(name) or "❔" in name:
                             return {"error": "not_in_records", "text": txt}
-                        quality = _parse_catch_quality(txt)
+                        quality = (_quality_from_emoji(m, mapping)
+                                   or _parse_catch_quality(txt))
                         return {"name": name, "quality": quality, "text": txt}
             return None
 
@@ -1000,14 +1046,16 @@ async def register_handlers_for_session(session_id: int, client):
 
         if use_second_bot and CATCHER_FALLBACK_BOT and CATCHER_FALLBACK_BOT.lower() != MARKETPLACE_BOT_USERNAME.lower():
             logger.info("Catcher: trying ربات دوم")
-            res2 = await _try_bot(CATCHER_FALLBACK_BOT, 5.0)
+            res2 = await _try_bot(CATCHER_FALLBACK_BOT, 5.0, CATCHER_QUALITY_EMOJI_SECOND)
             if res2 and not res2.get("error") and res2.get("name"):
-                # ربات دوم کیفیت ندارد
-                return {"name": res2["name"], "quality": None, "source": "fallback"}
+                # ربات دوم کیفیت خودش را دارد و جداگانه فیلتر می‌شود
+                return {"name": res2["name"], "quality": res2.get("quality"),
+                        "source": "fallback"}
             if res2 and res2.get("text"):
                 name = await _parse_catch_name(res2["text"])
                 if name and not _is_not_in_records(name):
-                    return {"name": name, "quality": None, "source": "fallback"}
+                    return {"name": name, "quality": _parse_catch_quality(res2["text"]),
+                            "source": "fallback"}
 
         return None
 
@@ -1077,31 +1125,27 @@ async def register_handlers_for_session(session_id: int, client):
                 logger.warning(f"Catcher refused cleaned name: {clean!r}")
                 return
 
-            # Quality filter — only ربات اول (market) has quality.
-            # ربات دوم کیفیت ندارد → هر اسمی بیاید کچ می‌شود.
-            if source == "market":
-                import json
-                st = await db.get_session_settings(session_id)
-                try:
-                    quals = json.loads(st.get("catcher_qualities") or "{}")
-                except Exception:
-                    quals = {}
-                default_qs = [
-                    "Divine", "Mystical", "Legendary", "Rare",
-                    "Common", "Uncommon", "Cataphract", "SUPREME",
-                ]
-                for q in default_qs:
-                    if q not in quals:
-                        quals[q] = 1
-                if not quality:
-                    logger.info("Catcher: market result without quality → skip")
-                    return
-                if not quals.get(quality):
-                    logger.info(f"Catcher: quality {quality} disabled → skip (source={source})")
-                    return
+            # Quality filter — each bot has its own list, so they never mix.
+            import json
+            st = await db.get_session_settings(session_id)
+            field = ("catcher_qualities_second" if source == "fallback"
+                     else "catcher_qualities")
+            try:
+                quals = json.loads(st.get(field) or "{}")
+            except Exception:
+                quals = {}
+            for q in CATCHER_ALL_QUALITIES:
+                if q not in quals:
+                    quals[q] = 1
+            if not quality:
+                logger.info(f"Catcher: {source} result without quality → skip")
+                return
+            if not quals.get(quality):
+                logger.info(f"Catcher: quality {quality} disabled → skip (source={source})")
+                return
 
-            # VIP (active subscription) → 4s pause, otherwise 6s — same for both bots
-            import asyncio
+            # Human-like random delay: 4–5.5s for VIP, 6–8s for everyone else
+            import asyncio, random
             is_vip = False
             try:
                 sess_row = await db.get_session_by_id(session_id)
@@ -1111,7 +1155,7 @@ async def register_handlers_for_session(session_id: int, client):
             except Exception:
                 pass
 
-            delay = 4.0 if is_vip else 6.0
+            delay = random.uniform(4.0, 5.5) if is_vip else random.uniform(6.0, 8.0)
             await asyncio.sleep(delay)
 
             reply_text = f"/catch {clean}"
