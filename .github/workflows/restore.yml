@@ -1,0 +1,39 @@
+name: restore-bot-source
+
+on:
+  push:
+    branches: [work17]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Unpack the bot source (keep the current webapp)
+        run: |
+          set -e
+          rm -rf /tmp/bot
+          mkdir -p /tmp/bot
+          unzip -q -o assets/bot109.txt -d /tmp/bot
+          find /tmp/bot -maxdepth 3 -type d | head -20
+          if [ ! -d /tmp/bot/KING_SELF ]; then
+            echo "no KING_SELF folder in the zip"; find /tmp/bot -maxdepth 2 | head -40; exit 1
+          fi
+          rsync -a --exclude 'webapp/' /tmp/bot/KING_SELF/ src/KING_SELF/
+          find src/KING_SELF -maxdepth 2 -type d | sort
+          ls src/KING_SELF | head -30
+
+      - name: Commit the restored source
+        run: |
+          git config user.name "trexy-build"
+          git config user.email "trexy-build@users.noreply.github.com"
+          git add -A src/KING_SELF
+          git commit -m "Restore bot source from v1.0.9 for patching" || echo "nothing to commit"
+          git push origin HEAD:work17
