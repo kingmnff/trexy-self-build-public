@@ -80,11 +80,11 @@ jobs:
           gh release delete build-latest --yes --cleanup-tag || true
           if [ -d src/KING_SELF ]; then
             cd src
-            zip -qr ../TREXY_SELF_v1.0.23.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
+            zip -qr ../TREXY_SELF_v1.0.24.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
             cd ..
-            unzip -l TREXY_SELF_v1.0.23.zip | tail -3
-            gh release create build-latest TREXY_SELF_v1.0.23.zip \
-              --title "TREXY SELF v1.0.23" \
+            unzip -l TREXY_SELF_v1.0.24.zip | tail -3
+            gh release create build-latest TREXY_SELF_v1.0.24.zip \
+              --title "TREXY SELF v1.0.24" \
               --notes "نسخهٔ جدید" \
               --latest
           fi

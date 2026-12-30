@@ -56,6 +56,7 @@ FEATURE_FIELDS = {
     "chico_spouse_enabled",
     "meowie_pishi_enabled",
     "meowie_fish_enabled",
+    "meowie_miniapp_enabled",
     "chico_machine_enabled",
     "chico_smuggle_enabled",
     "chico_work_enabled",

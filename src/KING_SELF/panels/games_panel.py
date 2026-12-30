@@ -174,6 +174,12 @@ async def show_game_info(callback: CallbackQuery, game_id: str):
             f"فاصله فعلی: <b>{_fmt_interval(interval)}</b>\n\n"
         )
 
+    if game_id == "meowie":
+        text += (
+            f"مینی‌اپ میویی (@MeowieeeQBot): "
+            f"<b>{'🟢 روشن' if st.get('meowie_miniapp_enabled') else '⏸ خاموش'}</b>\n\n"
+        )
+
     if game_tasks:
         text += "<b>گروه‌های ذخیره‌شده:</b>\n"
         for t in game_tasks:
@@ -281,6 +287,14 @@ async def show_game_info(callback: CallbackQuery, game_id: str):
         )
         builder.row(
             InlineKeyboardButton(text="❄️ اولویت یخچال", callback_data="games:meowie_fridge_priority"),
+        )
+        miniapp_on = bool(st.get("meowie_miniapp_enabled"))
+        builder.row(
+            InlineKeyboardButton(
+                text=("🟢 مینی اپ: روشن" if miniapp_on else "🔴 مینی اپ: خاموش"),
+                callback_data="games:meowie_miniapp_toggle",
+                style="success" if miniapp_on else "danger",
+            )
         )
         builder.row(
             InlineKeyboardButton(text="📂 گروه بازی", callback_data="games:meowie_groups"),
@@ -957,6 +971,18 @@ async def handle_games(callback: CallbackQuery):
         new_val = 0 if st.get("meowie_fish_enabled") else 1
         await db.update_session_settings(session["id"], meowie_fish_enabled=new_val)
         await callback.answer("ماهی روشن شد 🐟" if new_val else "ماهی خاموش شد")
+        await show_game_info(callback, "meowie")
+        return
+
+    if data == "games:meowie_miniapp_toggle":
+        session = await db.get_user_session(user_id)
+        if not session:
+            await callback.answer("اکانت متصل نیست", show_alert=True)
+            return
+        st = await db.get_session_settings(session["id"])
+        new_val = 0 if st.get("meowie_miniapp_enabled") else 1
+        await db.update_session_settings(session["id"], meowie_miniapp_enabled=new_val)
+        await callback.answer("مینی‌اپ میویی روشن شد" if new_val else "مینی‌اپ میویی خاموش شد")
         await show_game_info(callback, "meowie")
         return
 
