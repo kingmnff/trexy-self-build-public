@@ -203,6 +203,9 @@ async def show_game_info(callback: CallbackQuery, game_id: str):
                 style="success" if second_on else "danger",
             )
         )
+        builder.row(
+            InlineKeyboardButton(text="🎁 گرفتن CCT", callback_data="games:cct"),
+        )
     elif game_id != "catcher":
         builder.row(
             InlineKeyboardButton(text="➖ ۵ دقیقه", callback_data=f"games:interval:{game_id}:-5"),
@@ -667,6 +670,21 @@ async def handle_games(callback: CallbackQuery):
         await db.update_session_settings(session["id"], catcher_second_bot=new_val)
         await callback.answer("ربات دوم فعال شد 🤖" if new_val else "ربات دوم غیرفعال شد")
         await show_game_info(callback, "catcher")
+        return
+
+    if data == "games:cct":
+        session = await db.get_user_session(user_id)
+        if not session:
+            await callback.answer("اکانت متصل نیست", show_alert=True)
+            return
+        await callback.answer("مینی‌اپ CCT در حال باز شدن…")
+        try:
+            import asyncio as _aio
+            from modules.cct_claim import run_cct_claim
+            _aio.create_task(run_cct_claim(session["id"]))
+        except Exception as e:
+            from loguru import logger as _log
+            _log.warning(f"cct task: {e}")
         return
 
     if (data in ("games:catcher_quality", "games:catcher_quality2")

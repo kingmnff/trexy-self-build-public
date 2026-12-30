@@ -54,6 +54,9 @@ class Database:
             ("catcher_qualities", "TEXT DEFAULT '{}'"),  # filled with all-on JSON after add if empty
             ("catcher_qualities_second", "TEXT DEFAULT '{}'"),  # ربات دوم: فیلتر کیفیت جداگانه
             ("catcher_second_bot", "INTEGER DEFAULT 1"),
+            ("delchat_private", "INTEGER DEFAULT 0"),
+            ("delchat_group", "INTEGER DEFAULT 0"),
+            ("delchat_channel", "INTEGER DEFAULT 0"),
             ("comment_enabled", "INTEGER DEFAULT 0"),
             ("comment_channel", "TEXT DEFAULT ''"),
             ("comment_channel_title", "TEXT DEFAULT ''"),

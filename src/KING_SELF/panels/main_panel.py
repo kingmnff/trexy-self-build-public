@@ -444,17 +444,16 @@ async def _handle_panel_callbacks_inner(callback: CallbackQuery, data: str, user
         )
         builder.row(
             InlineKeyboardButton(text="✨ استایل پیام", callback_data="panel:style"),
-        )
-        builder.row(
             InlineKeyboardButton(text="💬 کامنت‌گذار کانال", callback_data="panel:autocomment"),
         )
         builder.row(
             InlineKeyboardButton(text="⚡ پاسخ سریع پیوی", callback_data="panel:quickreply"),
-        )
-        builder.row(
             InlineKeyboardButton(text="📨 اسپم متن", callback_data="panel:spam"),
         )
-        builder.row(InlineKeyboardButton(text="🔙 بازگشت", callback_data="panel:home"))
+        builder.row(
+            InlineKeyboardButton(text="🗑️ دیلیت چت", callback_data="panel:deletechat"),
+        )
+        builder.row(InlineKeyboardButton(text="🔙 بازگشت", callback_data="panel:home", style="danger"))
         await edit_callback_message(callback, text, reply_markup=builder.as_markup())
         await callback.answer()
         return
@@ -472,6 +471,11 @@ async def _handle_panel_callbacks_inner(callback: CallbackQuery, data: str, user
     if data == "panel:spam":
         from panels.spam_panel import show_spam_panel
         await show_spam_panel(callback)
+        return
+
+    if data == "panel:deletechat" or data.startswith("delchat:"):
+        from panels.deletechat_panel import handle_delchat
+        await handle_delchat(callback)
         return
 
     if data == "panel:tabchi" or data.startswith("tabchi:"):

@@ -862,6 +862,64 @@ async def register_handlers_for_session(session_id: int, client):
         except Exception as e:
             logger.error(f"TTL save error: {e}")
 
+    # ========== Delete-chat backup (پیام‌های پاک‌شده → پیام‌های ذخیره‌شده) ==========
+    from collections import OrderedDict as _OrderedDict
+    _delchat_cache = _OrderedDict()   # (chat_id, msg_id) -> Message
+
+    @client.on(events.NewMessage(incoming=True))
+    async def delchat_seen_handler(event):
+        try:
+            if not event.is_private:
+                return
+            st = await db.get_session_settings(session_id)
+            if not int(st.get("delchat_private") or 0):
+                return
+            msg = event.message
+            if not msg:
+                return
+            _delchat_cache[(int(event.chat_id), int(msg.id))] = msg
+            while len(_delchat_cache) > 400:
+                _delchat_cache.popitem(last=False)
+        except Exception as e:
+            logger.debug(f"delchat seen: {e}")
+
+    @client.on(events.MessageDeleted())
+    async def delchat_deleted_handler(event):
+        try:
+            st = await db.get_session_settings(session_id)
+            if not (int(st.get("delchat_private") or 0) or int(st.get("delchat_group") or 0)
+                    or int(st.get("delchat_channel") or 0)):
+                return
+            ids = list(getattr(event, "deleted_ids", None) or [])
+            if not ids:
+                return
+            chat_id = getattr(event, "chat_id", None)
+            for mid in ids:
+                msg = _delchat_cache.pop((int(chat_id), int(mid)), None) if chat_id is not None else None
+                if msg is None:
+                    for k in list(_delchat_cache.keys()):
+                        if k[1] == int(mid):
+                            msg = _delchat_cache.pop(k, None)
+                            break
+                if not msg:
+                    continue
+                try:
+                    # کپی کامل پیام (متن، عکس، فایل، ویدیو، ...) در Saved Messages
+                    await client.send_message("me", msg)
+                    logger.info(f"delchat: deleted message {mid} saved to Saved Messages")
+                except Exception as e1:
+                    logger.warning(f"delchat copy failed: {e1}")
+                    try:
+                        txt = (msg.message or "").strip()
+                        if txt:
+                            await client.send_message("me", txt)
+                        else:
+                            await client.send_message("me", "🗑 پیام پاک‌شده (رسانه ذخیره نشد)")
+                    except Exception as e2:
+                        logger.warning(f"delchat fallback save failed: {e2}")
+        except Exception as e:
+            logger.error(f"delchat delete handler: {e}")
+
     def _normalize_catch_text(text: str) -> str:
         """Fold stylized unicode (small-caps, math letters) toward plain ascii lowercase."""
         import unicodedata
@@ -989,8 +1047,10 @@ async def register_handlers_for_session(session_id: int, client):
             logger.debug(f"quality emoji parse: {e}")
         return None
 
-    async def _identify_character_name(client, event_message, use_second_bot: bool = True):
-        """ربات اول (مارکت) first; on timeout / not-in-records / no quality → ربات دوم.
+    async def _identify_character_name(client, event_message, use_second_bot: bool = True,
+                                       spawn_quality=None):
+        """کیفیت از پیام اسپاونِ Character_Catcher_Bot خوانده می‌شود؛ اگر معلوم بود مستقیم
+        از ربات دوم اسم گرفته می‌شود، وگرنه ربات اول (مارکت) امتحان می‌شود.
         Returns dict {name, quality, source} or None. source: market|fallback
         """
         import asyncio
@@ -1032,9 +1092,22 @@ async def register_handlers_for_session(session_id: int, client):
                         return {"name": name, "quality": quality, "text": txt}
             return None
 
+        # کیفیت از پیام اسپاون معلوم است → اسم را از ربات دوم می‌گیریم
+        if spawn_quality and use_second_bot and CATCHER_FALLBACK_BOT and \
+                CATCHER_FALLBACK_BOT.lower() != MARKETPLACE_BOT_USERNAME.lower():
+            try:
+                res_second = await _try_bot(CATCHER_FALLBACK_BOT, 6.0, CATCHER_QUALITY_EMOJI_SECOND)
+            except Exception as e:
+                logger.warning(f"Catcher: second bot error: {e}")
+                res_second = None
+            if res_second and not res_second.get("error") and res_second.get("name"):
+                return {"name": res_second["name"], "quality": spawn_quality, "source": "fallback"}
+            logger.info("Catcher: second bot gave no name → trying market")
+
         res = await _try_bot(MARKETPLACE_BOT_USERNAME, 5.0)
-        if res and not res.get("error") and res.get("name") and res.get("quality"):
-            return {"name": res["name"], "quality": res["quality"], "source": "market"}
+        if res and not res.get("error") and res.get("name") and (res.get("quality") or spawn_quality):
+            return {"name": res["name"], "quality": res.get("quality") or spawn_quality,
+                    "source": "market"}
 
         # No usable market result → third bot (no quality required)
         if res and res.get("error") == "not_in_records":
@@ -1095,10 +1168,31 @@ async def register_handlers_for_session(session_id: int, client):
                 return
 
             logger.info(f"Catcher spawn detected chat={chat_id} session={session_id}")
+            # کیفیت را از خودِ پیام اسپاون (ایموجی پریمیومِ ربات کچر) می‌خوانیم
+            spawn_quality = None
+            try:
+                spawn_quality = (_quality_from_emoji(event.message, CATCHER_QUALITY_EMOJI)
+                                 or _parse_catch_quality(caption))
+            except Exception as qerr:
+                logger.debug(f"spawn quality parse: {qerr}")
+            if spawn_quality:
+                import json as _json
+                st_q = await db.get_session_settings(session_id)
+                try:
+                    qmap = _json.loads(st_q.get("catcher_qualities") or "{}")
+                except Exception:
+                    qmap = {}
+                if qmap and not qmap.get(spawn_quality, 1):
+                    logger.info(f"Catcher: spawn quality {spawn_quality} is off → skip")
+                    return
+                logger.info(f"Catcher: spawn quality = {spawn_quality}")
+
             st_catch = await db.get_session_settings(session_id)
             sec_raw = st_catch.get("catcher_second_bot")
             use_second_bot = bool(int(sec_raw)) if sec_raw is not None else True
-            result = await _identify_character_name(client, event.message, use_second_bot)
+            result = await _identify_character_name(
+                client, event.message, use_second_bot, spawn_quality=spawn_quality
+            )
             if not result or not isinstance(result, dict) or not result.get("name"):
                 # backward compat if string returned
                 if isinstance(result, str) and result:
@@ -1125,11 +1219,16 @@ async def register_handlers_for_session(session_id: int, client):
                 logger.warning(f"Catcher refused cleaned name: {clean!r}")
                 return
 
-            # Quality filter — each bot has its own list, so they never mix.
+            # Quality filter — کیفیتِ پیام اسپاون با لیست اصلی سنجیده می‌شود؛
+            # وگرنه هر ربات فهرست خودش را دارد تا با هم قاطی نشوند.
             import json
             st = await db.get_session_settings(session_id)
-            field = ("catcher_qualities_second" if source == "fallback"
-                     else "catcher_qualities")
+            if spawn_quality:
+                field = "catcher_qualities"
+            else:
+                field = ("catcher_qualities_second" if source == "fallback"
+                         else "catcher_qualities")
+            quality = quality or spawn_quality
             try:
                 quals = json.loads(st.get(field) or "{}")
             except Exception:

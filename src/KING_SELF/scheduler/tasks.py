@@ -979,6 +979,53 @@ async def _meowie_fridge_cycle(
         )
 
         if is_cooked:
+            # ماهی پخته انتخاب شد → منوی بعدی (بده پیشی بخوره / فروش / بده بچه) باز می‌شود
+            await asyncio.sleep(2.0)
+            act = await _wait_menu_update(
+                client, chat_id, target, timeout=10.0, min_buttons=1,
+                require_frags=MEOWIE_FEED_FRAGS + ["فروش", "بده بچه"],
+            )
+            if not act:
+                act = await _wait_bot_menu(client, chat_id, sent.id, timeout=6.0, min_buttons=1)
+            if not act:
+                logger.info(f"fridge: no action menu after cooked fish chat={chat_id}")
+                return _done()
+            avail = [_btn_text(b) for row in (act.buttons or []) for b in row]
+            chosen = None
+            for key in priority:
+                frags = MEOWIE_FRIDGE_BTN_MAP.get(key, [key])
+                if any(frag in t for t in avail for frag in frags if frag):
+                    chosen = key
+                    break
+            if chosen:
+                ok = await _click_button(act, MEOWIE_FRIDGE_BTN_MAP.get(chosen, [chosen]))
+                if ok:
+                    logger.info(f"fridge: cooked fish → pressed «{chosen}» chat={chat_id}")
+                else:
+                    logger.info(f"fridge: cooked fish action click fail key={chosen} chat={chat_id}")
+                    return _done()
+            else:
+                # منوی بی‌متن: بالاترین دکمه (اولین) انتخاب می‌شود
+                try:
+                    await act.click(0, 0)
+                    logger.info(f"fridge: cooked fish → pressed first button chat={chat_id}")
+                except Exception as e:
+                    logger.info(f"fridge: cooked fish first-button fail: {e} chat={chat_id}")
+                    return _done()
+            # اگر دیالوگ تأیید آمد، تیک ✅ زده می‌شود
+            await asyncio.sleep(1.5)
+            conf2 = await _wait_menu_update(
+                client, chat_id, act, timeout=6.0, min_buttons=1,
+                require_frags=MEOWIE_CONFIRM_OK,
+            )
+            if conf2:
+                try:
+                    if await _click_button(conf2, MEOWIE_CONFIRM_OK):
+                        logger.info(f"fridge: cooked fish confirmed chat={chat_id}")
+                    else:
+                        await conf2.click(0, 0)
+                except Exception as e:
+                    logger.debug(f"fridge: cooked confirm fail: {e} chat={chat_id}")
             return _done()
 
         # ---- raw fish → «بپوخش» then confirm ✅ (left tick) ----

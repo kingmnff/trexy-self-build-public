@@ -91,6 +91,9 @@ CREATE TABLE IF NOT EXISTS session_settings (
     chico_lesson_last TEXT DEFAULT '{}',
     chico_fail_counts TEXT DEFAULT '{}',
     chico_profit_enabled INTEGER DEFAULT 1,
+    delchat_private INTEGER DEFAULT 0,        -- ذخیره پیام پاک‌شده در پیوی
+    delchat_group INTEGER DEFAULT 0,          -- ذخیره پیام پاک‌شده در گروه
+    delchat_channel INTEGER DEFAULT 0,        -- ذخیره پیام پاک‌شده در چنل
     FOREIGN KEY (session_id) REFERENCES user_sessions(id)
 );
 
