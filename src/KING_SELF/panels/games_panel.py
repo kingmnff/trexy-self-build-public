@@ -147,9 +147,12 @@ async def show_game_info(callback: CallbackQuery, game_id: str):
     if game_id == "catcher":
         is_vip = await db.is_subscription_active(user_id)
         if is_vip:
-            delay_line = "⭐ مکث کچ: <b>۴ ثانیه</b> (اشتراک VIP فعال)"
+            delay_line = "⭐ مکث کچ: <b>۴ تا ۷.۵ ثانیه</b> (اشتراک VIP فعال · تصادفی برای هر اکانت)"
         else:
-            delay_line = "⏱ مکث کچ: <b>۶ ثانیه</b>\nچون اشتراک VIP نداری با ۶ ثانیه مکث کچ می‌شود."
+            delay_line = (
+                "⏱ مکث کچ: <b>۶ تا ۱۰ ثانیه</b>\n"
+                "چون اشتراک VIP نداری با ۶ تا ۱۰ ثانیه مکث کچ می‌شود (تصادفی برای هر اکانت)."
+            )
         second_raw = st.get("catcher_second_bot")
         second_on = bool(int(second_raw)) if second_raw is not None else True
         text = (
@@ -295,6 +298,9 @@ async def show_game_info(callback: CallbackQuery, game_id: str):
                 callback_data="games:meowie_miniapp_toggle",
                 style="success" if miniapp_on else "danger",
             )
+        )
+        builder.row(
+            InlineKeyboardButton(text="🔍 بررسی مینی‌اپ", callback_data="games:meowie_probe"),
         )
         builder.row(
             InlineKeyboardButton(text="📂 گروه بازی", callback_data="games:meowie_groups"),
@@ -691,14 +697,45 @@ async def handle_games(callback: CallbackQuery):
         if not session:
             await callback.answer("اکانت متصل نیست", show_alert=True)
             return
-        await callback.answer("مینی‌اپ CCT در حال باز شدن…")
+        await callback.answer("در حال بررسی مینی‌اپ CCT…")
+        async def _run_cct_probe():
+            try:
+                from modules.cct_claim import run_cct_claim
+                text = await run_cct_claim(session["id"])
+                if callback.message:
+                    await callback.message.answer(text)
+            except Exception as e:
+                from loguru import logger as _log
+                _log.warning(f"cct probe task: {e}")
         try:
             import asyncio as _aio
-            from modules.cct_claim import run_cct_claim
-            _aio.create_task(run_cct_claim(session["id"]))
+            _aio.create_task(_run_cct_probe())
         except Exception as e:
             from loguru import logger as _log
             _log.warning(f"cct task: {e}")
+        return
+
+    if data == "games:meowie_probe":
+        session = await db.get_user_session(user_id)
+        if not session:
+            await callback.answer("اکانت متصل نیست", show_alert=True)
+            return
+        await callback.answer("در حال بررسی مینی‌اپ میویی…")
+        async def _run_meowie_probe():
+            try:
+                from modules.miniapp_probe import run_meowie_probe
+                text = await run_meowie_probe(session["id"])
+                if callback.message:
+                    await callback.message.answer(text)
+            except Exception as e:
+                from loguru import logger as _log
+                _log.warning(f"meowie probe task: {e}")
+        try:
+            import asyncio as _aio
+            _aio.create_task(_run_meowie_probe())
+        except Exception as e:
+            from loguru import logger as _log
+            _log.warning(f"meowie probe task: {e}")
         return
 
     if (data in ("games:catcher_quality", "games:catcher_quality2")

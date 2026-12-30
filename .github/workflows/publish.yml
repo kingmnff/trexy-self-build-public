@@ -21,6 +21,11 @@ jobs:
       - name: Syntax check
         run: python -m compileall -q src/KING_SELF && echo "compile OK"
 
+      - name: Probe unit checks
+        run: |
+          pip install --quiet loguru
+          python3 tools/test_miniapp_probe.py
+
       - name: Build web icons from the packs
         run: |
           set -e
@@ -80,11 +85,11 @@ jobs:
           gh release delete build-latest --yes --cleanup-tag || true
           if [ -d src/KING_SELF ]; then
             cd src
-            zip -qr ../TREXY_SELF_v1.0.24.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
+            zip -qr ../TREXY_SELF_v1.0.25.zip KING_SELF -x '*/__pycache__/*' '*.pyc'
             cd ..
-            unzip -l TREXY_SELF_v1.0.24.zip | tail -3
-            gh release create build-latest TREXY_SELF_v1.0.24.zip \
-              --title "TREXY SELF v1.0.24" \
+            unzip -l TREXY_SELF_v1.0.25.zip | tail -3
+            gh release create build-latest TREXY_SELF_v1.0.25.zip \
+              --title "TREXY SELF v1.0.25" \
               --notes "نسخهٔ جدید" \
               --latest
           fi

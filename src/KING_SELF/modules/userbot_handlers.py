@@ -81,6 +81,25 @@ CATCHER_SPAWN_MARKERS = (
     "/catch",
 )
 
+# Each connected account gets its own random timing window so two sessions
+# never share the same catch rhythm. Max is +2s for both VIP and normal users.
+_CATCHER_SESSION_SHIFT: dict[int, float] = {}
+_CATCHER_MAX_SHIFT = 0.75
+
+
+def _catcher_delay(session_id: int, is_vip: bool) -> float:
+    import random
+    lo, hi = (4.0, 7.5) if is_vip else (6.0, 10.0)
+    shift = _CATCHER_SESSION_SHIFT.get(session_id)
+    if shift is None:
+        shift = random.uniform(0.0, _CATCHER_MAX_SHIFT)
+        _CATCHER_SESSION_SHIFT[session_id] = shift
+    win_lo = lo + shift
+    win_hi = hi - (_CATCHER_MAX_SHIFT - shift)
+    if win_hi <= win_lo:
+        win_lo, win_hi = lo, hi
+    return random.uniform(win_lo, win_hi)
+
 
 async def _is_self_enabled(session_id: int) -> bool:
     st = await db.get_session_settings(session_id)
@@ -1243,8 +1262,9 @@ async def register_handlers_for_session(session_id: int, client):
                 logger.info(f"Catcher: quality {quality} disabled → skip (source={source})")
                 return
 
-            # Human-like random delay: 4–5.5s for VIP, 6–8s for everyone else
-            import asyncio, random
+            # Human-like random delay: VIP 4–7.5s, normal 6–10s.
+            # هر اکانت پنجرهٔ زمانی تصادفی خودش را دارد تا با اکانت دیگر یکی نشود.
+            import asyncio
             is_vip = False
             try:
                 sess_row = await db.get_session_by_id(session_id)
@@ -1254,7 +1274,7 @@ async def register_handlers_for_session(session_id: int, client):
             except Exception:
                 pass
 
-            delay = random.uniform(4.0, 5.5) if is_vip else random.uniform(6.0, 8.0)
+            delay = _catcher_delay(session_id, is_vip)
             await asyncio.sleep(delay)
 
             reply_text = f"/catch {clean}"
